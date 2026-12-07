@@ -102,9 +102,9 @@ export function ClassOneLesson({
   const afterSpoken = (next: () => void) => ({
     onEnd: next,
     onError: () => {
+      // Never freeze the class on an audio failure: show the notice and keep the lesson moving.
       setAudioProblem(true);
-      if (phase === "opening" || phase === "teach" || phase === "recoveryIntro") setPaused(true);
-      else next();
+      next();
     },
   });
 
@@ -183,6 +183,11 @@ export function ClassOneLesson({
   }, [phase]);
 
   useEffect(() => () => clearTimeout(feedbackTimer.current), []);
+  // Entering the class with a tap already allows audio: start the presentation automatically.
+  useEffect(() => {
+    const activation = typeof navigator !== "undefined" ? (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation : undefined;
+    if (!started && activation?.hasBeenActive && import.meta.env.MODE !== "test") start();
+  }, []);
 
   const start = () => {
     unlockHandsFree(false);
@@ -326,7 +331,7 @@ export function ClassOneLesson({
               abrir o próximo tema.
             </p>
           </div>
-          <ExpressionOverview topic={topic} locale={locale} />
+          <ThemeLine topic={topic} />
           <Button
             size="lg"
             onClick={start}
@@ -348,10 +353,6 @@ export function ClassOneLesson({
             duration={narration.duration}
             {...studioControls}
           />
-          <p className="mt-3 text-center text-xs font-semibold text-muted-foreground">
-            Ouve a apresentação e vê tudo o que vais aprender.
-          </p>
-          <ExpressionOverview topic={topic} locale={locale} />
           <AudioProblem visible={audioProblem} onRetry={() => setReplay((value) => value + 1)} />
         </div>
       ) : (phase === "teach" || phase === "repeat") && block ? (
@@ -495,7 +496,16 @@ export function ClassOneLesson({
   );
 }
 
-function ExpressionOverview({ topic, locale }: { topic: Topic; locale: Locale }) {
+/** Theme written like a classroom board: one flowing line, commas between expressions, a full stop at the end. */
+function ThemeLine({ topic }: { topic: Topic }) {
+  return (
+    <p className="mx-auto mt-4 max-w-md text-balance text-center font-display text-lg font-bold leading-relaxed text-primary" data-testid="class-one-theme-line">
+      {topic.words.map((word) => word.en).join(", ")}.
+    </p>
+  );
+}
+
+export function ExpressionOverview({ topic, locale }: { topic: Topic; locale: Locale }) {
   return (
     <div className="mt-4 grid gap-2 text-left sm:grid-cols-2">
       {topic.words.map((word) => (

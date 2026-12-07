@@ -18,3 +18,4 @@
 - Class 1 (curriculum.ts) has ten themes 1.1–1.10 with variable word counts and `g1-` ids; one card per English item with all singular meanings, so learners see every meaning at once.
 - Class 1 coaching uses curated local memory/pronunciation blocks after each original explanation; autonomous repetition runs a pausable browser clock with neutral Web Audio cues and no capture, preserving original snippets for quiz refreshers.
 - Voice replacements live in a separate catalog overlay; provider word boundaries drive captions and the recording clock drives scenes, so regeneration never destroys legacy recordings or guesses synchronization from text length.
+- Recorded voice URLs must match this project's asset pointers (voice-pack-urls test); audio errors fall back, never auto-pause lessons.

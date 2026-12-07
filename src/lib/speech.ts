@@ -5,7 +5,7 @@ import { recordedClip, recordedSequence, legacySpeechTest, type RecordedClip } f
 /** A missing or broken recording must never leave a word silent: outside tests the device voice is the last resort. */
 const synthAllowed = () => import.meta.env.MODE !== "test" || legacySpeechTest();
 import { pauseRecordedPlayback, playRecordedClip, resumeRecordedPlayback } from "./recorded-player";
-import { voiceClip } from "./voice-audio";
+
 
 export function normalize(s: string, opts: { ignoreArticles?: boolean } = {}) {
   const normalized = s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -269,7 +269,7 @@ export function speak(text: string, opts: { slow?: boolean; lang?: string; voice
       rate: opts.slow ? 0.85 : 1,
       onStart: () => { if (run === speechRun) setSpeechActive(true); },
       onEnd: () => { if (run === speechRun) { stopRecorded = undefined; setSpeechActive(false); } },
-      onError: () => { if (run === speechRun) { stopRecorded = undefined; setSpeechActive(false); if (!voiceClip([part])) speakNative(text, opts); } },
+      onError: () => { if (run === speechRun) { stopRecorded = undefined; setSpeechActive(false); speakNative(text, opts); } },
     });
     stopRecorded = stop;
     return;
@@ -398,9 +398,8 @@ export function speakSequence(parts: SpokenPart[], callbacks: SpeechSequenceCall
         onError: () => {
           if (run !== speechRun || stopped) return;
           stopped = true; stopRecorded = undefined; setSpeechActive(false);
-          // A measured studio take must not silently switch voice or use guessed captions.
-          if (parts.some(part => voiceClip([part]))) callbacks.onError?.();
-          else fallbackStop = speakSequenceNative(parts, callbacks);
+          // A failed recording falls back to the device voice from the failed clip on: a silent, frozen class is worse.
+          fallbackStop = speakSequenceNative(parts.slice(index), callbacks);
         },
       });
       stopRecorded = stopCurrent;

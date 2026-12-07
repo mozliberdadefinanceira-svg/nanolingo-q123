@@ -1,0 +1,12 @@
+import { describe, expect, it } from "vitest";
+import pack from "@/lib/voice-pack.json";
+
+const pointers = import.meta.glob("../assets/**/*.asset.json", { eager: true, import: "default" }) as Record<string, { url: string }>;
+
+describe("recorded lesson voice", () => {
+  it("only points at audio files that belong to this project", () => {
+    const own = new Set(Object.values(pointers).map((p) => p.url));
+    const missing = [...new Set((pack as { url: string }[]).map((c) => c.url))].filter((u) => !own.has(u));
+    expect(missing).toEqual([]);
+  });
+});
