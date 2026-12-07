@@ -530,3 +530,15 @@ body { font-family: var(--font-sans); }
 .studio-balloon { top: auto; bottom: 3%; left: 3% !important; right: 3% !important; width: auto; max-width: none; text-align: center !important; background: oklch(.22 .03 160 / .86) !important; color: oklch(1 0 0 / .6); font-family: inherit; font-weight: 650; }
 .studio-balloon::after { display: none; }
 .studio-balloon .morning-word[data-key][data-state="spoken"], .studio-balloon .morning-word[data-key][data-state="active"], .studio-balloon .morning-word[data-key] { color: var(--accent); font-weight: 800; }
+/* Highlight card lives only in the empty top-right corner above the student (desktop) or the empty top band (phones). */
+.studio-highlight { top: 2cqw; right: 2cqw; min-width: 0; max-width: 24cqw; padding: 1cqw 1.5cqw; border-radius: 1.2cqw; }
+.studio-highlight-flag { font-size: clamp(8px, 1.4cqw, 11px); }
+.studio-highlight-en { font-size: clamp(14px, 3.6cqw, 36px); line-height: 1.05; }
+.studio-highlight-pt { font-size: clamp(11px, 2cqw, 18px); }
+@media(max-width:640px) {
+  .studio-highlight { top: 1.4cqw; right: auto; left: 50%; translate: -50% 0; max-width: 94cqw; display: flex; align-items: baseline; gap: .5em; padding: .3em .9em; border-radius: 999px; white-space: nowrap; }
+  .studio-highlight-flag { display: none; }
+  .studio-highlight-en { margin: 0; font-size: clamp(14px, 4.6cqw, 24px); }
+  .studio-highlight-pt { margin: 0; font-size: clamp(11px, 3.4cqw, 17px); }
+  .studio-balloon { bottom: 1.2cqw; padding: .35em .7em; font-size: clamp(12px, 3.6cqw, 17px); }
+}

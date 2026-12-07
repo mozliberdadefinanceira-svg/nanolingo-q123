@@ -12,12 +12,17 @@ export function installedDisplayMode(standalone: boolean, iosStandalone = false)
   return standalone || iosStandalone;
 }
 
+/** Lovable preview and local dev never invite installation; only the published site does. */
+export function isPreviewHost(host: string, framed = false) {
+  return framed || host.startsWith("id-preview--") || host.startsWith("preview--") || host.endsWith(".lovableproject.com");
+}
+
 /** Observe installation once at the root; retain the native prompt until a user tap. */
 export function observeInstallation() {
   const media = window.matchMedia("(display-mode: standalone)");
   const refresh = () => {
     state = {
-      standalone: installedDisplayMode(media.matches, (navigator as Navigator & { standalone?: boolean }).standalone === true),
+      standalone: installedDisplayMode(media.matches, (navigator as Navigator & { standalone?: boolean }).standalone === true) || isPreviewHost(location.hostname, window.self !== window.top),
       installed: state.installed,
       ios: /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
       available: pending !== null,

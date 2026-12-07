@@ -1,6 +1,7 @@
 import { LEVELS, ptAnswers, ptOf, type Locale, type Topic, type Word } from "./content";
 import { matchKind, normalize, speechLang, type SpokenPart } from "./speech";
 import { CLASS_ONE_COACHING, classOneRepeatSeconds } from "./class-one-coaching";
+import { GREETINGS_CONVERSATION_START, GREETINGS_INTRO, GREETINGS_PRONUNCIATION, GREETINGS_REPEAT, GREETINGS_TEACHING, isGreetingsTopic } from "./greetings-lesson";
 
 export type Scene = { icons: string[]; near?: boolean };
 export type WordTeaching = {
@@ -768,7 +769,7 @@ export function classOneOpeningParts(
   return [
     { text: returning ? CLASS_ONE_GENERIC.openingBack : CLASS_ONE_GENERIC.openingFirst, lang },
     {
-      text: `${current.id.split(".")[1] === "1" ? "Tema 1" : `Tema ${current.id.split(".")[1]}`}. ${current.title}. ${definition.intro}`,
+      text: `${current.id.split(".")[1] === "1" ? "Tema 1" : `Tema ${current.id.split(".")[1]}`}. ${current.title}. ${isGreetingsTopic(topicId) ? GREETINGS_INTRO : definition.intro}`,
       lang,
     },
   ];
@@ -784,6 +785,19 @@ export function classOneTeacherBlock(
   if (!definition) throw new Error(`Missing teacher script for ${word.id}`);
   const lang = speechLang("pt", locale);
   const pt = ptOf(word, locale);
+  const short = isGreetingsTopic(topicId) ? GREETINGS_TEACHING[word.id] : undefined;
+  if (short) return {
+    id: `${recovery ? "recovery" : "teach"}-${word.id}`,
+    sourceId: word.id,
+    title: recovery ? `Vamos entender ${word.en} de outra forma` : word.en,
+    scene: definition.scene,
+    example: { en: definition.exampleEn, pt: definition.examplePt },
+    parts: [
+      ...(short.pt ? [{ text: short.pt, lang }] : []),
+      { text: word.en, lang: "en-US", translation: pt },
+      ...(short.after ? [{ text: short.after, lang }] : []),
+    ],
+  };
   return {
     id: `${recovery ? "recovery" : "teach"}-${word.id}`,
     sourceId: word.id,
@@ -835,12 +849,19 @@ export function classOneConversationBlock(topicId: string, locale: Locale): Teac
   const current = topic(topicId);
   const definition = DEFINITIONS[topicId];
   const lang = speechLang("pt", locale);
+  const greetings = isGreetingsTopic(topicId);
   const parts: SpokenPart[] = [
     {
-      text: "Agora vamos ver tudo numa pequena conversa. Ouve cada fala e entende por que foi usada.",
+      text: greetings ? GREETINGS_CONVERSATION_START : "Agora vamos ver tudo numa pequena conversa. Ouve cada fala e entende por que foi usada.",
       lang,
     },
   ];
+  if (greetings) {
+    for (const [index, item] of (definition?.conversation ?? []).entries()) {
+      parts.push({ text: item.en, lang: "en-US", translation: item.pt, speaker: index % 2 ? "student" : "teacher" }, { text: item.pt, lang });
+    }
+    return { id: `conversation-${topicId}`, sourceId: current?.words.at(-1)?.id ?? topicId, title: "Conversa da aula", scene: scene("🧑", "💬", "🧑"), parts };
+  }
   for (const [index, item] of (definition?.conversation ?? []).entries()) {
     parts.push({ text: item.en, lang: "en-US", translation: item.pt, speaker: index % 2 ? "student" : "teacher" }, { text: `${item.pt}. ${item.why}`, lang });
   }
@@ -869,13 +890,27 @@ export function classOneBlocks(
     : current.words;
   const blocks = selected.flatMap((word) => [
     classOneTeacherBlock(topicId, word, locale, !!wordIds),
-    ...classOneCoachingBlocks(word.id, word.en, ptOf(word, locale), locale),
+    ...(isGreetingsTopic(topicId) ? greetingsPronunciation(word.id, word.en, ptOf(word, locale), locale) : classOneCoachingBlocks(word.id, word.en, ptOf(word, locale), locale)),
   ]);
   if (topicId === "1.9" && (!wordIds || wordIds.some((id) => id !== "g1-water"))) {
     blocks.push(classOneArticleBlock(locale), ...classOneCoachingBlocks("article-a", "A phone", "Um telefone", locale));
   }
   if (!wordIds) blocks.push(classOneConversationBlock(topicId, locale));
   return blocks;
+}
+
+/** Cumprimentos: no memory tricks; pronunciation practice only for the hard words. */
+function greetingsPronunciation(sourceId: string, expression: string, translation: string, locale: Locale): TeacherBlock[] {
+  const note = GREETINGS_PRONUNCIATION[sourceId];
+  const coaching = CLASS_ONE_COACHING[sourceId];
+  if (!note || !coaching) return [];
+  const lang = speechLang("pt", locale);
+  return [{
+    id: `pronounce-${sourceId}`, sourceId, title: expression,
+    scene: scene(...coaching.icons), example: { en: expression, pt: translation },
+    parts: [{ text: note, lang }, { text: expression, lang: "en-US", translation }, { text: GREETINGS_REPEAT, lang }],
+    repeat: { expression, translation, reading: coaching.reading, seconds: classOneRepeatSeconds(expression) },
+  }];
 }
 
 /** Keep the original explanation reusable in quizzes; expand the classroom with separate visual beats. */

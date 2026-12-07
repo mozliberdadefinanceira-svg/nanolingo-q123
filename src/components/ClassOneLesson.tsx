@@ -1,3 +1,5 @@
+import { setVoiceScope } from "@/lib/voice-audio";
+import { isGreetingsTopic } from "@/lib/greetings-lesson";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, Mic, Volume2 } from "lucide-react";
 import { ClassOneStudio } from "@/components/ClassOneStudio";
@@ -49,6 +51,9 @@ export function ClassOneLesson({
   returning: boolean;
   onFinish: (result: ClassOneLessonResult) => void;
 }) {
+  // Cumprimentos speaks with its own single voice; set before any child effect starts audio.
+  setVoiceScope(isGreetingsTopic(topic.id) ? "greetings" : null);
+  useEffect(() => () => setVoiceScope(null), []);
   const [started, setStarted] = useState(false);
   const [phase, setPhase] = useState<Phase>("opening");
   const [blockIndex, setBlockIndex] = useState(0);

@@ -1,4 +1,5 @@
 import pack from './voice-pack.json';
+import greetingsPack from './voice-pack-greetings.json';
 import { assetUrl } from './asset-url';
 import { audioKey, type AudioKeyPart } from './audio-key';
 export type WordTiming = { text: string; start: number; end: number };
@@ -11,8 +12,24 @@ for (const [key, row] of Object.entries(VOICE_AUDIO)) {
  const pairs = JSON.parse(key) as [string,string][];
  aliases.set(normalizedKey(pairs.map(([text,lang]) => ({text,lang}))), row);
 }
-export const voiceClip = (parts: AudioKeyPart[]) => parts.some(part => part.voiceRole === "conversation") ? undefined : VOICE_AUDIO[audioKey(parts)] ?? aliases.get(normalizedKey(parts));
-export const voiceAudioUrls = () => [...new Set(Object.values(VOICE_AUDIO).map(row => row.url))];
+/** A lesson may switch to its own single-voice pack (Cumprimentos uses Sulafat for both languages). */
+const indexPack = (rows: VoiceRecording[]) => {
+ const exact: Record<string, VoiceRecording> = Object.fromEntries(rows.map(row => [row.key, { ...row, url: assetUrl(row.url) }]));
+ const loose = new Map<string, VoiceRecording>();
+ for (const [key, row] of Object.entries(exact)) loose.set(normalizedKey((JSON.parse(key) as [string,string][]).map(([text,lang]) => ({text,lang}))), row);
+ return { exact, loose };
+};
+const SCOPES = { greetings: indexPack(greetingsPack as VoiceRecording[]) };
+export type VoiceScope = keyof typeof SCOPES;
+let scope: VoiceScope | null = null;
+export const setVoiceScope = (next: VoiceScope | null) => { scope = next; };
+export const voiceScope = () => scope;
+export const voiceClip = (parts: AudioKeyPart[]) => {
+ if (parts.some(part => part.voiceRole === "conversation")) return undefined;
+ const scoped = scope ? SCOPES[scope] : undefined;
+ return (scoped && (scoped.exact[audioKey(parts)] ?? scoped.loose.get(normalizedKey(parts)))) ?? VOICE_AUDIO[audioKey(parts)] ?? aliases.get(normalizedKey(parts));
+};
+export const voiceAudioUrls = () => [...new Set([...Object.values(VOICE_AUDIO), ...Object.values(SCOPES.greetings.exact)].map(row => row.url))];
 /** Match display tokens to the provider's real word boundaries, including contractions and punctuation. */
 export function alignDisplayWords(text: string, timings: WordTiming[]): WordTiming[] {
  const clean = (value:string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');

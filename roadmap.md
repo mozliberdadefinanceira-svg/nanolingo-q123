@@ -232,3 +232,10 @@
 - [x] Alinhar legendas aos tempos reais de cada palavra, cenas ao relógio da gravação e tradução à expressão falada; pausa/replay/offline preservados.
 - [x] Completar 56 falas de aprendizagem antes ausentes, 30 versões das orientações pendentes e 6 versões de orientações adicionais de missão/reconhecimento. Restantes classes conservam as gravações existentes; migração geral delas para Ava não foi feita nesta etapa da 1ª Classe.
 - [x] 1.130 trechos em 25 coleções, aproximadamente 51 MB com suplementos; 538 testes passaram, nenhum intervalo de legenda inválido. Conta autenticada reproduziu Ava real, pausa/replay, tradução de Hello, áudio em cache offline e missão concluída sem síntese do navegador. Qualidade auditiva em telefone físico não verificada; novo deploy Cloudflare necessário.
+
+## Aula 1 Tema 1 (Cumprimentos) — voz Sulafat
+- [x] Voz única Sulafat (pt e en) só no Tema 1
+- [x] Pausas dentro das frases
+- [x] Card de destaque só em espaço vazio
+- [x] Explicações curtas; pronúncia só em palavras difíceis
+- [x] Sem pedido de instalação na pré-visualização (só no site publicado)

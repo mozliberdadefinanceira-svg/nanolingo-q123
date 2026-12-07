@@ -1,3 +1,4 @@
+import { setVoiceScope } from "@/lib/voice-audio";
 import { describe, expect, it } from "vitest";
 import { recordedSequence } from "@/lib/audio-catalog";
 import { applyAnswer } from "@/lib/progress";
@@ -26,7 +27,7 @@ describe("1ª Classe — sala de aula completa", () => {
         expect(block?.parts.some((part) => part.lang === "en-US" && part.text === word.en)).toBe(
           true,
         );
-        expect(
+        if (topic.id !== "1.1") expect(
           block?.parts.filter((part) => part.lang.startsWith("pt")).length,
         ).toBeGreaterThanOrEqual(4);
       }
@@ -98,7 +99,8 @@ describe("1ª Classe — sala de aula completa", () => {
   });
 
   it("has an offline recording for every opening, teaching block and generic prompt", () => {
-    for (const topic of classOneTopics())
+    for (const topic of classOneTopics()) {
+      setVoiceScope(topic.id === "1.1" ? "greetings" : null);
       for (const locale of ["mz", "br"] as const) {
         for (const returning of [false, true]) {
           expect(
@@ -113,6 +115,8 @@ describe("1ª Classe — sala de aula completa", () => {
           ).toBeDefined();
         }
       }
+    }
+    setVoiceScope(null);
     for (const locale of ["pt-PT", "pt-BR"])
       for (const text of Object.values(CLASS_ONE_GENERIC)) {
         expect(
