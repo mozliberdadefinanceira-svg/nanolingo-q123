@@ -58,6 +58,16 @@ export function ClassOneStudio({
   const frame = classOneStudioFrame(parts, visibleElapsed, duration);
   const cue = frame.cue;
   const speaker = cue?.speaker ?? "teacher";
+  // The latest English word stays on screen while the explanation continues.
+  const highlight = (() => {
+    const upTo = cue ? cue.index : frame.beat;
+    for (let i = Math.min(upTo, parts.length - 1); i >= 0; i--) {
+      const part = parts[i];
+      if (part?.lang.startsWith("en")) return { en: part.text, pt: part.translation };
+    }
+    return undefined;
+  })();
+  const englishWords = new Set(parts.filter(part => part.lang.startsWith("en")).flatMap(part => part.text.toLowerCase().replace(/[^a-z' ]/g, "").split(/\s+/)).filter(Boolean));
   return (
     <section className="class-one-studio" aria-label={`Estúdio da aula: ${title}`} data-studio-topic={topicId}>
       <div className="studio-heading">
@@ -79,6 +89,13 @@ export function ClassOneStudio({
           speaker={speaker}
         />
         <div className="morning-vignette" aria-hidden="true" />
+        {highlight && (
+          <div key={highlight.en} className="studio-highlight" data-testid="class-one-highlight">
+            <p className="studio-highlight-flag">🇺🇸 inglês</p>
+            <p className="studio-highlight-en">{highlight.en}</p>
+            {highlight.pt && <p className="studio-highlight-pt">= {highlight.pt}</p>}
+          </div>
+        )}
         {subtitles && cue && (
           <p
             key={`${cue.index}-${cue.start}`}
@@ -89,7 +106,7 @@ export function ClassOneStudio({
             data-testid="class-one-caption"
           >
             {studioCaptionWords(cue, frame.localTime).map((word, index) => (
-                <span key={`${word.text}-${index}`} className="morning-word" data-state={word.state} data-key={word.key ? "true" : undefined}>
+                <span key={`${word.text}-${index}`} className="morning-word" data-state={word.state} data-key={word.key || (!cue.english && englishWords.has(word.text.toLowerCase().replace(/[^a-z']/g, ""))) ? "true" : undefined}>
                 {word.text}{" "}
               </span>
             ))}

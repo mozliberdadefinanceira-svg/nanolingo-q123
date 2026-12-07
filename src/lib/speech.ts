@@ -389,7 +389,12 @@ export function speakSequence(parts: SpokenPart[], callbacks: SpeechSequenceCall
       stopCurrent = playRecordedClip(clip, {
         onStart: () => { if (run === speechRun && !stopped) setSpeechActive(true); },
         onProgress: (elapsed) => { if (run === speechRun && !stopped) callbacks.onProgress?.({ elapsed: before + elapsed, duration }); },
-        onEnd: () => { if (run === speechRun && !stopped) playAt(index + 1); },
+        onEnd: () => {
+          if (run !== speechRun || stopped) return;
+          // A teacher breathes between phrases and stops before and after a word in the other language.
+          const gap = index + 1 < recorded.length && recorded.length === parts.length ? partGap(parts[index], parts[index + 1]) : 0;
+          if (gap) setTimeout(() => { if (run === speechRun && !stopped) playAt(index + 1); }, gap); else playAt(index + 1);
+        },
         onError: () => {
           if (run !== speechRun || stopped) return;
           stopped = true; stopRecorded = undefined; setSpeechActive(false);
@@ -404,6 +409,32 @@ export function speakSequence(parts: SpokenPart[], callbacks: SpeechSequenceCall
     return () => { stopped = true; stopCurrent(); fallbackStop?.(); if (run === speechRun) cancelSpeech(); };
   }
   return speakSequenceNative(parts, callbacks);
+}
+
+/** Calm explaining pace instead of a cheerful reading pace. */
+export const TEACHING_RATE = 0.86;
+/** Pause before/after switching language, between sentences and at commas. */
+export const LANG_SWITCH_PAUSE_MS = 1600;
+export const SENTENCE_PAUSE_MS = 700;
+export const COMMA_PAUSE_MS = 350;
+const isTest = () => import.meta.env.MODE === "test";
+function partGap(a?: SpokenPart, b?: SpokenPart, force = false) {
+  if (!a || !b || (isTest() && !force)) return 0;
+  return a.lang.slice(0, 2) !== b.lang.slice(0, 2) ? LANG_SWITCH_PAUSE_MS : SENTENCE_PAUSE_MS;
+}
+/** Split each part into phrases so the voice explains with breaths, not one rushed line. */
+export function phrasePauses(parts: SpokenPart[], force = false): (SpokenPart & { pauseAfter?: number })[] {
+  if (isTest() && !force) return parts;
+  const out: (SpokenPart & { pauseAfter?: number })[] = [];
+  parts.forEach((part, i) => {
+    const pieces = part.text.match(/[^.!?…:;,]+[.!?…:;,]*\s*/g)?.map(t => t.trim()).filter(Boolean) ?? [part.text];
+    pieces.forEach((text, j) => {
+      const last = j === pieces.length - 1;
+      const pauseAfter = !last ? (/,$/.test(text) ? COMMA_PAUSE_MS : SENTENCE_PAUSE_MS) : partGap(part, parts[i + 1], force);
+      out.push({ ...part, text, pauseAfter });
+    });
+  });
+  return out;
 }
 
 /** Native fallback: keep Portuguese instructions and English examples in order, without overlapping voices. */
@@ -422,6 +453,7 @@ function speakSequenceNative(parts: SpokenPart[], callbacks: SpeechSequenceCallb
     else merged.push({ ...part });
     return merged;
   }, []);
+  parts = phrasePauses(parts);
   const synth = window.speechSynthesis;
   const run = newSpeechRun();
   const durations = parts.map((part) => Math.max(0.9, part.text.length * 0.072));
@@ -456,7 +488,7 @@ function speakSequenceNative(parts: SpokenPart[], callbacks: SpeechSequenceCallb
     const part = parts[index];
     if (!part) { finished = true; clearTimeout(watchdog); clearProgress(); callbacks.onEnd?.(); return; }
     const fallback = attempt > 0 && part.lang.toLowerCase().startsWith("pt");
-    const audio = utterance(part.text, synth, part.slow ? slowRate : 0.95, fallback ? "pt-BR" : part.lang);
+    const audio = utterance(part.text, synth, part.slow ? slowRate : TEACHING_RATE, fallback ? "pt-BR" : part.lang);
     if (fallback && !synth.getVoices().some((voice) => voice.lang.replace(/_/g, "-").toLowerCase() === "pt-br")) {
       audio.voice = null; audio.lang = "pt-BR";
     }
@@ -485,7 +517,7 @@ function speakSequenceNative(parts: SpokenPart[], callbacks: SpeechSequenceCallb
       elapsedBefore += durations[index] ?? 0;
       // Leave the native onend callback before switching voices; no audible pause or cancel().
       if (index + 1 === parts.length) next(index + 1);
-      else setTimeout(() => next(index + 1), 0);
+      else setTimeout(() => next(index + 1), part.pauseAfter ?? 0);
     };
     try { queueSpeech(synth, audio, run, recover); } catch { recover(); }
   };
