@@ -5,12 +5,14 @@ import {
   classOneBlocks,
   classOneOpeningParts,
   classOneQuiz,
+  classOneShortTeaching,
   classOneTopics,
 } from "../src/lib/class-one-lessons";
 import { GREETINGS_EXERCISE_EN_PT, GREETINGS_EXERCISE_PT_EN } from "../src/lib/greetings-lesson";
 import { setVoiceScope, voiceClip } from "../src/lib/voice-audio";
 import { speechLang, type SpokenPart } from "../src/lib/speech";
-import { CLASS_ONE_AUDIO_QUIZ_START, CLASS_ONE_AUDIO_REVIEW_START, SULAFAT_READY_TOPICS } from "../src/lib/class-one-experience";
+import { ptOf } from "../src/lib/content";
+import { CLASS_ONE_AUDIO_QUIZ_START, CLASS_ONE_AUDIO_REVIEW_START, CLASS_ONE_AUTO_PRACTICE_PROMPT, SULAFAT_READY_TOPICS } from "../src/lib/class-one-experience";
 
 // Planning evaluates the future enhanced scripts without enabling incomplete themes in the running app.
 for (const topic of classOneTopics()) SULAFAT_READY_TOPICS.add(topic.id);
@@ -22,12 +24,18 @@ const add = (part: SpokenPart) => {
   if (!voiceClip([item])) missing.set(audioKey([item]), item);
 };
 
-for (const topic of classOneTopics().filter((item) => item.id !== "1.1")) {
+for (const topic of classOneTopics()) {
   for (const locale of ["mz", "br"] as const) {
     for (const returning of [false, true]) {
       classOneOpeningParts(topic.id, locale, returning).forEach(add);
     }
     for (const block of classOneBlocks(topic.id, locale)) block.parts.forEach(add);
+    for (const word of topic.words) {
+      // The second exercise and a failed guided-practice turn speak these outside the teaching blocks.
+      add({ text: ptOf(word, locale), lang: speechLang("pt", locale) });
+      const shortReview = classOneShortTeaching(topic.id, word.id, locale);
+      if (shortReview) add({ text: shortReview, lang: speechLang("pt", locale) });
+    }
     for (const question of classOneQuiz(topic.id, locale)) {
       if (question.kind === "translate") {
         add({
@@ -41,6 +49,7 @@ for (const topic of classOneTopics().filter((item) => item.id !== "1.1")) {
 
 for (const lang of ["pt-PT", "pt-BR"]) {
   Object.values(CLASS_ONE_GENERIC).forEach((text) => add({ text, lang }));
+  add({ text: CLASS_ONE_AUTO_PRACTICE_PROMPT, lang });
   add({ text: CLASS_ONE_AUDIO_QUIZ_START, lang });
   add({ text: CLASS_ONE_AUDIO_REVIEW_START, lang });
   add({ text: GREETINGS_EXERCISE_EN_PT, lang });

@@ -10,8 +10,8 @@ export const CLASS_ONE_OPENING_BACK =
 export const SULAFAT_READY_TOPICS = new Set(["1.1","1.2","1.3","1.4","1.5","1.6","1.7","1.8","1.9","1.10"]);
 export const hasCompleteClassOneSulafat = (topicId: string) => SULAFAT_READY_TOPICS.has(topicId);
 
-/** Existing Sulafat instruction without a misleading tap request; replace with the full automatic instruction when recording is available. */
-export const CLASS_ONE_AUTO_PRACTICE_PROMPT = "Agora repete... com calma.";
+/** Automatic practice never tells the learner to tap a microphone that opens on its own. */
+export const CLASS_ONE_AUTO_PRACTICE_PROMPT = "Escuta e repete depois de mim. O microfone abre automaticamente.";
 
 /** Quiz introduction for the audio-only quiz of Sulafat-ready themes. */
 export const CLASS_ONE_AUDIO_QUIZ_START =

@@ -1,7 +1,7 @@
 # NanoLingo — expansão da trilha
 
 ## Correção da sequência de voz da Classe 1
-- [ ] Regravar em Sulafat as duas instruções de repetição automática e completar 37 textos portugueses ausentes (57 chaves em pt-PT/pt-BR); bloqueado por `credits_exhausted`. Entretanto usar a gravação existente “Agora repete... com calma.”, sem mandar clicar.
+- [x] Gravar em Sulafat a instrução completa “Escuta e repete depois de mim. O microfone abre automaticamente.” e completar 38 textos portugueses ausentes (59 chaves em pt-PT/pt-BR); todos transcritos e validados, com correções nas falas incompletas ou trocadas.
 - [x] Exigir áudio concluído antes da captura na prática, exercício e provinha; falhas permitem repetir áudio, nunca abrir microfone silencioso.
 - [x] Remover texto de segurança da provinha e testar sequência, repetição e transição entre perguntas nos dez temas.
 
