@@ -1,3 +1,5 @@
+import { voiceScope } from "@/lib/voice-audio";
+import { useGreetingsAutoMic } from "@/lib/greetings-auto-mic";
 import { useEffect, useRef, useState } from "react";
 import { Check, Mic, Volume2, X } from "lucide-react";
 import { MicButton } from "@/components/Session";
@@ -48,7 +50,11 @@ export function ClassOneQuiz({
   const [wrongIds, setWrongIds] = useState<string[]>([]);
   const [heard, setHeard] = useState<string | null>(null);
   const [wasCorrect, setWasCorrect] = useState<boolean | null>(null);
-  const [automatic, setAutomatic] = useState(false);
+  const greetings = voiceScope() === "greetings";
+  const [localAutomatic, setLocalAutomatic] = useState(false);
+  const [sharedAutomatic, setSharedAutomatic] = useGreetingsAutoMic();
+  const automatic = greetings ? sharedAutomatic : localAutomatic;
+  const setAutomatic = greetings ? setSharedAutomatic : setLocalAutomatic;
   const [autoRequest, setAutoRequest] = useState(0);
   const [audioProblem, setAudioProblem] = useState(false);
   const question = queue[index];

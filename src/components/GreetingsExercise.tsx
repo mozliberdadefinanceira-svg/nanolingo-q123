@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, Check, Eye, Volume2, X } from "lucide-react";
+import { ArrowLeftRight, Check, Eye, Mic, Volume2, X } from "lucide-react";
+import { useGreetingsAutoMic } from "@/lib/greetings-auto-mic";
 import { MicButton } from "@/components/Session";
 import { Button } from "@/components/ui/button";
 import { enAnswers, ptAnswers, ptOf, type Locale, type Word } from "@/lib/content";
@@ -34,6 +35,11 @@ export function GreetingsExercise({
   const [revealed, setRevealed] = useState(false);
   const [replay, setReplay] = useState(0);
   const [audioProblem, setAudioProblem] = useState(false);
+  const [automatic, setAutomatic] = useGreetingsAutoMic();
+  const [autoRequest, setAutoRequest] = useState(0);
+  const automaticRef = useRef(automatic);
+  automaticRef.current = automatic;
+  const openMic = () => { if (automaticRef.current) setAutoRequest((value) => value + 1); };
   const stopAudio = useRef<(() => void) | undefined>(undefined);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const introduced = useRef(new Set<Direction>());
@@ -53,11 +59,11 @@ export function GreetingsExercise({
         // Spoken in Portuguese only once its Sulafat recording exists (the lesson never uses another voice).
         : voiceClip([{ text: ptOf(word, locale), lang }]) ? [{ text: ptOf(word, locale), lang }] : []),
     ];
-    if (!parts.length) return;
+    if (!parts.length) { openMic(); return; }
     // Mark the instructions as heard only once they actually finish (a remount/StrictMode rerun must not skip them).
     const stop = speakSequence(parts, {
-      onEnd: () => introduced.current.add(direction),
-      onError: () => { introduced.current.add(direction); setAudioProblem(true); },
+      onEnd: () => { introduced.current.add(direction); openMic(); },
+      onError: () => { introduced.current.add(direction); setAudioProblem(true); openMic(); },
     });
     stopAudio.current = stop;
     return () => stop();
@@ -74,6 +80,7 @@ export function GreetingsExercise({
   if (!word) return null;
 
   const resetTurn = () => {
+    setAutoRequest(0);
     setFeedback(null);
     setHeard(null);
     setRevealed(false);
@@ -105,6 +112,7 @@ export function GreetingsExercise({
   const answer = (alternatives: string[]) => {
     if (!alternatives.length || feedback !== null) return;
     introduced.current.add(direction);
+    setAutoRequest(0);
     const ok = direction === "en-pt"
       ? matchKind(alternatives, ptAnswers(word)) !== "wrong"
       : classOnePracticeMatches(alternatives, word.en, enAnswers(word).slice(1));
@@ -183,7 +191,18 @@ export function GreetingsExercise({
       </div>
 
       <div className="greetings-exercise-mic-zone">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-pressed={automatic}
+          onClick={() => { setAutomatic((value) => !value); setAutoRequest(0); }}
+        >
+          <Mic className="h-4 w-4" />
+          {automatic ? "Microfone automático ligado" : "Ativar microfone automático"}
+        </Button>
         <MicButton
+          autoStart={automatic ? autoRequest : 0}
           key={`${direction}-${word.id}-${feedback === null}`}
           lang={direction === "en-pt" ? lang : "en-US"}
           onResult={answer}

@@ -1,3 +1,4 @@
+import { useGreetingsAutoMic } from "@/lib/greetings-auto-mic";
 import { setVoiceScope } from "@/lib/voice-audio";
 import { GREETINGS_TEACHING, isGreetingsTopic } from "@/lib/greetings-lesson";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -62,7 +63,10 @@ export function ClassOneLesson({
   const [practiceIndex, setPracticeIndex] = useState(0);
   const [practiceWords, setPracticeWords] = useState<Word[]>(topic.words);
   const [recoverySources, setRecoverySources] = useState<string[] | null>(null);
-  const [automatic, setAutomatic] = useState(false);
+  const [localAutomatic, setLocalAutomatic] = useState(false);
+  const [sharedAutomatic, setSharedAutomatic] = useGreetingsAutoMic();
+  const automatic = greetings ? sharedAutomatic : localAutomatic;
+  const setAutomatic = greetings ? setSharedAutomatic : setLocalAutomatic;
   const [autoRequest, setAutoRequest] = useState(0);
   const [practiceFeedback, setPracticeFeedback] = useState<boolean | null>(null);
   const [heard, setHeard] = useState<string | null>(null);
@@ -136,7 +140,7 @@ export function ClassOneLesson({
       parts = [
         ...(practiceIndex === 0 ? [{ text: CLASS_ONE_GENERIC.practiceStart, lang }] : []),
         { text: CLASS_ONE_GENERIC.practicePrompt, lang },
-        { text: word.en, lang: "en-US", natural: greetings },
+        { text: word.en, lang: "en-US", natural: greetings, brisk: greetings },
       ];
       next = () => {
         if (automatic) setAutoRequest((value) => value + 1);

@@ -267,7 +267,7 @@ export function speak(text: string, opts: { slow?: boolean; lang?: string; voice
   if (recorded) {
     const run = newSpeechRun();
     const stop = playRecordedClip(recorded, {
-      rate: opts.slow ? 0.85 : 1,
+      rate: voiceScope() === "greetings" && part.lang.startsWith("en") ? 1 / paceFactor() : opts.slow ? 0.85 : 1,
       onStart: () => { if (run === speechRun) setSpeechActive(true); },
       onEnd: () => { if (run === speechRun) { stopRecorded = undefined; setSpeechActive(false); } },
       onError: () => { if (run === speechRun) { stopRecorded = undefined; setSpeechActive(false); speakNative(text, opts); } },
@@ -387,7 +387,10 @@ export function speakSequence(parts: SpokenPart[], callbacks: SpeechSequenceCall
         return;
       }
       const before = durations.slice(0, index).reduce((total, value) => total + value, 0);
+      const part = recorded.length === parts.length ? parts[index] : undefined;
       stopCurrent = playRecordedClip(clip, {
+        // Greetings English is recorded at native American speed; never slow it with the calm pace.
+        ...(voiceScope() === "greetings" && part?.lang.startsWith("en") ? { rate: 1 / paceFactor() } : {}),
         onStart: () => { if (run === speechRun && !stopped) setSpeechActive(true); },
         onProgress: (elapsed) => { if (run === speechRun && !stopped) callbacks.onProgress?.({ elapsed: before + elapsed, duration }); },
         onEnd: () => {
@@ -777,13 +780,28 @@ export function listen(lang: string, opts: ListenOpts = {}): { promise: Promise<
   let silence: ReturnType<typeof setTimeout> | undefined;
   let stopped = false; let heardAny = false; let restarts = 0; let netRetries = 0;
   let lastErr: ListenError | null = null;
-  const stop = () => { if (stopped) return; stopped = true; clearTimeout(silence); clearTimeout(cap); try { rec.stop(); } catch { /* already stopped */ } };
+  let finishNow = () => {};
+  let endWatch: ReturnType<typeof setTimeout> | undefined;
+  // Some phones accept start()/stop() but never deliver onend: never leave the learner on a dead "listening" mic.
+  const stop = () => { if (stopped) return; stopped = true; clearTimeout(silence); clearTimeout(cap); clearTimeout(startWatch); try { rec.stop(); } catch { /* already stopped */ } endWatch = setTimeout(() => finishNow(), 2000); };
+  let audioOpened = false; let stalled = false;
+  let startWatch: ReturnType<typeof setTimeout> | undefined;
+  /** Recognition said it started but the microphone never opened: drop this engine so the caller retries with a fresh one. */
+  const watchStart = () => {
+    clearTimeout(startWatch);
+    startWatch = setTimeout(() => {
+      if (stopped || audioOpened || heardAny || finals.length || interim.length) return;
+      stalled = true; lastErr = "other";
+      try { rec.abort?.(); } catch { /* ended */ }
+      endWatch = setTimeout(() => finishNow(), 1000);
+    }, 4000);
+  };
   const cap = setTimeout(stop, maxMs);
   preempted = () => { stop(); try { rec.abort?.(); } catch { /* already ended */ } };
   const promise = new Promise<string[]>((resolve) => {
     let done = false;
     const finish = () => {
-      if (done) return; done = true; clearTimeout(silence); clearTimeout(cap); opts.onSpeech?.(false); opts.onReady?.(false);
+      if (done) return; done = true; clearTimeout(silence); clearTimeout(cap); clearTimeout(startWatch); clearTimeout(endWatch); opts.onSpeech?.(false); opts.onReady?.(false);
       release();
       const out = combineAlternatives(interim.length ? [...finals, interim] : finals);
       if (!out.length && lastErr) opts.onError?.(lastErr);
@@ -792,7 +810,8 @@ export function listen(lang: string, opts: ListenOpts = {}): { promise: Promise<
     };
     // The phone's audio hardware takes 300-800 ms to open: only signal "speak now" once it really records.
     rec.onstart = () => { t0 = Date.now(); opts.onReady?.(true); };
-    rec.onaudiostart = () => opts.onReady?.(true);
+    finishNow = finish;
+    rec.onaudiostart = () => { audioOpened = true; opts.onReady?.(true); };
     rec.onspeechstart = () => { heardAny = true; opts.onSpeech?.(true); };
     rec.onsoundstart = () => opts.onSpeech?.(true);
     rec.onspeechend = () => opts.onSpeech?.(false);
@@ -814,12 +833,13 @@ export function listen(lang: string, opts: ListenOpts = {}): { promise: Promise<
       lastErr = mapped === "not-allowed" && restarts > 0 ? "no-speech" : mapped;
     };
     rec.onend = () => {
+      if (stalled) { lastErr = "other"; finish(); return; }
       const early = !heardAny && !finals.length && !interim.length && Date.now() - t0 < graceMs;
       if (!stopped && early && restarts < 3 && (lastErr === null || lastErr === "no-speech")) {
         restarts++; lastErr = null; opts.onReady?.(false);
         setTimeout(() => {
           if (stopped) return finish();
-          try { rec.start(); } catch { finish(); }
+          try { rec.start(); watchStart(); } catch { finish(); }
         }, 700);
         return;
       }
@@ -832,7 +852,7 @@ export function listen(lang: string, opts: ListenOpts = {}): { promise: Promise<
       finish();
     };
   });
-  try { rec.start(); } catch { lastErr = "other"; stop(); release(); rec.onend(); }
+  try { rec.start(); watchStart(); } catch { lastErr = "other"; stop(); release(); rec.onend(); }
   return { promise, stop };
 }
 
