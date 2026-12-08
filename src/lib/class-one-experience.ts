@@ -14,6 +14,10 @@ export const hasCompleteClassOneSulafat = (topicId: string) => SULAFAT_READY_TOP
 export const CLASS_ONE_AUDIO_QUIZ_START =
   "Chegou a provinha. Precisas de acertar pelo menos oitenta e cinco por cento para abrir o próximo tema. Se houver erros de temas anteriores, também aparecem aqui e têm de ficar todos certos. Agora é só áudio: não vou mostrar a expressão, a tradução nem opções. Quando ouvires inglês, diz o significado em português. Quando ouvires português, responde em inglês.";
 
+/** Later-day review follows the same unaided, audio-only rules as the approved quiz. */
+export const CLASS_ONE_AUDIO_REVIEW_START =
+  "Revisão rápida, sem ajuda e só com áudio. São poucas perguntas para veres o que ainda lembras. Quando ouvires inglês, diz o significado em português. Quando ouvires português, responde em inglês.";
+
 /** Pronunciation coaching is reserved for expressions that genuinely challenge a beginner. */
 export const CLASS_ONE_HARD_WORDS = new Set([
   "g1-bye",

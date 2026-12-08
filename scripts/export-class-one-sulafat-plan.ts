@@ -10,7 +10,7 @@ import {
 import { GREETINGS_EXERCISE_EN_PT, GREETINGS_EXERCISE_PT_EN } from "../src/lib/greetings-lesson";
 import { setVoiceScope, voiceClip } from "../src/lib/voice-audio";
 import { speechLang, type SpokenPart } from "../src/lib/speech";
-import { SULAFAT_READY_TOPICS } from "../src/lib/class-one-experience";
+import { CLASS_ONE_AUDIO_QUIZ_START, CLASS_ONE_AUDIO_REVIEW_START, SULAFAT_READY_TOPICS } from "../src/lib/class-one-experience";
 
 // Planning evaluates the future enhanced scripts without enabling incomplete themes in the running app.
 for (const topic of classOneTopics()) SULAFAT_READY_TOPICS.add(topic.id);
@@ -41,6 +41,8 @@ for (const topic of classOneTopics().filter((item) => item.id !== "1.1")) {
 
 for (const lang of ["pt-PT", "pt-BR"]) {
   Object.values(CLASS_ONE_GENERIC).forEach((text) => add({ text, lang }));
+  add({ text: CLASS_ONE_AUDIO_QUIZ_START, lang });
+  add({ text: CLASS_ONE_AUDIO_REVIEW_START, lang });
   add({ text: GREETINGS_EXERCISE_EN_PT, lang });
   add({ text: GREETINGS_EXERCISE_PT_EN, lang });
 }
