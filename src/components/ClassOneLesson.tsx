@@ -1,5 +1,5 @@
 import { setVoiceScope } from "@/lib/voice-audio";
-import { isGreetingsTopic } from "@/lib/greetings-lesson";
+import { GREETINGS_TEACHING, isGreetingsTopic } from "@/lib/greetings-lesson";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, Mic, Volume2 } from "lucide-react";
 import { ClassOneStudio } from "@/components/ClassOneStudio";
@@ -234,12 +234,13 @@ export function ClassOneLesson({
     setHeard(alternatives[0] ?? null);
     setPracticeFeedback(ok);
     recordAnswer(word.id, ok, true);
+    const shortReview = greetings ? GREETINGS_TEACHING[word.id] : undefined;
     const parts: SpokenPart[] = ok
       ? [{ text: CLASS_ONE_GENERIC.correct, lang }]
       : [
           { text: CLASS_ONE_GENERIC.wrongPractice, lang },
-          { text: word.note ?? `Repara: ${word.en} significa ${ptOf(word, locale)}.`, lang },
-          { text: word.en, lang: "en-US" },
+          { text: shortReview?.after ?? word.note ?? `Repara: ${word.en} significa ${ptOf(word, locale)}.`, lang },
+          { text: word.en, lang: "en-US", natural: greetings },
         ];
     feedbackTimer.current = setTimeout(() => {
       speakSequence(parts, {

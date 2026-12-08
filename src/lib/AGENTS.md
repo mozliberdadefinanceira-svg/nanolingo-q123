@@ -19,5 +19,5 @@
 - Class 1 coaching uses curated local memory/pronunciation blocks after each original explanation; autonomous repetition runs a pausable browser clock with neutral Web Audio cues and no capture, preserving original snippets for quiz refreshers.
 - Voice replacements live in a separate catalog overlay; provider word boundaries drive captions and the recording clock drives scenes, so regeneration never destroys legacy recordings or guesses synchronization from text length.
 - Recorded voice URLs must match this project's asset pointers (voice-pack-urls test); audio errors fall back, never auto-pause lessons.
-- Cumprimentos (1.1) pilot: short scripts in `greetings-lesson.ts`, pronunciation only for hard words, one Sulafat voice via `setVoiceScope("greetings")` overlay, so other lessons stay unchanged until approved.
+- Cumprimentos (1.1) pilot: short scripts, hard-word pronunciation, compact mic-visible screens and natural-speed English practice; strict Sulafat-only catalog with browser/other-voice fallback disabled, then a compulsory two-direction retry exercise before the mixed combo quiz. Other lessons stay unchanged.
 - Install invitations treat Lovable preview hosts/iframes as installed (`isPreviewHost`); only the published site asks to install.

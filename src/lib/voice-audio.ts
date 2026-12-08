@@ -27,7 +27,8 @@ export const voiceScope = () => scope;
 export const voiceClip = (parts: AudioKeyPart[]) => {
  if (parts.some(part => part.voiceRole === "conversation")) return undefined;
  const scoped = scope ? SCOPES[scope] : undefined;
- return (scoped && (scoped.exact[audioKey(parts)] ?? scoped.loose.get(normalizedKey(parts)))) ?? VOICE_AUDIO[audioKey(parts)] ?? aliases.get(normalizedKey(parts));
+ if (scoped) return scoped.exact[audioKey(parts)] ?? scoped.loose.get(normalizedKey(parts));
+ return VOICE_AUDIO[audioKey(parts)] ?? aliases.get(normalizedKey(parts));
 };
 export const voiceAudioUrls = () => [...new Set([...Object.values(VOICE_AUDIO), ...Object.values(SCOPES.greetings.exact)].map(row => row.url))];
 /** Match display tokens to the provider's real word boundaries, including contractions and punctuation. */
