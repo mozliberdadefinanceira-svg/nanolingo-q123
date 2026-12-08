@@ -251,7 +251,7 @@
 
 ## Expandir o modelo aprovado para toda a 1ª Classe
 - [x] Aplicar integralmente ao Tema 1.2 todas as regras do Tema 1.1: apresentação compacta, legendas, voz Sulafat do início ao fim, prática, exercício obrigatório e provinha só com áudio.
-- [ ] Aplicar o mesmo pacote integral aos Temas 1.3–1.10; estão preservados no formato atual para não misturar vozes nem deixar áudio em falta.
+- [ ] Concluir sem interrupção a gravação e ativação integral dos Temas 1.3–1.10 no modelo novo; não deixar nenhum tema no formato antigo nem com falas em falta.
 - [x] Conservar o vocabulário e as explicações próprias de cada tema; acrescentar frases combinadas sem alterar as Classes 2–10 nem outras áreas do app.
-- [ ] Gerar e validar as gravações Sulafat que faltam, com sincronização real das legendas; 37 chaves/23 ficheiros recuperados e guardados, mas o saldo do workspace chegou a 0 créditos antes de concluir os Temas 1.3–1.10.
+- [ ] Retomar as gravações Sulafat a partir dos ficheiros já concluídos, validar cada transcrição e guardar a sincronização real das legendas.
 - [ ] Testar regras, percurso completo e apresentação móvel nos dez temas; publicação e qualidade auditiva em telefone físico ficam para depois.
