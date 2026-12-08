@@ -16,51 +16,60 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("provinha por imagem sem ajuda", () => {
-  it("shows a scene without answer, translation, choices or pronunciation guide", () => {
-    const question = classOneQuiz("1.1", "mz").find((item) => item.id === "morning-meeting");
-    if (!question) throw new Error("Missing morning question");
+describe("provinha de Cumprimentos sem ajuda", () => {
+  it("shows only the English source, without its translation or pronunciation guide", () => {
+    const question = classOneQuiz("1.1", "mz").find((item) => item.id === "translate-en-pt-g1-hello");
+    if (!question) throw new Error("Missing Hello question");
     render(<ClassOneQuiz questions={[question]} onFinish={() => {}} />);
-    expect(screen.getByLabelText("Imagem da pergunta")).toBeInTheDocument();
-    expect(screen.queryByText("Good morning")).not.toBeInTheDocument();
-    expect(screen.queryByText("Bom dia")).not.toBeInTheDocument();
+    expect(screen.getByText("Hello")).toBeInTheDocument();
+    expect(screen.queryByText("Olá")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Como se lê")).not.toBeInTheDocument();
     expect(screen.queryByText("Toca na resposta certa")).not.toBeInTheDocument();
   });
 
-  it("accepts a spoken or written answer and reports the unaided score", async () => {
-    const question = classOneQuiz("1.1", "mz").find((item) => item.id === "morning-meeting");
-    if (!question) throw new Error("Missing morning question");
+  it("shows only the Portuguese source in the opposite direction", () => {
+    const question = classOneQuiz("1.1", "mz").find((item) => item.id === "translate-pt-en-g1-hi");
+    if (!question) throw new Error("Missing Hi question");
+    render(<ClassOneQuiz questions={[question]} onFinish={() => {}} />);
+    expect(screen.getByText("Oi")).toBeInTheDocument();
+    expect(screen.queryByText("Hi")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ouvir em inglês" })).not.toBeInTheDocument();
+  });
+
+  it("accepts a spoken or written Portuguese answer and reports the unaided score", async () => {
+    const question = classOneQuiz("1.1", "mz").find((item) => item.id === "translate-en-pt-g1-hello");
+    if (!question) throw new Error("Missing Hello question");
     const onFinish = vi.fn();
     render(<ClassOneQuiz questions={[question]} onFinish={onFinish} />);
-    fireEvent.change(await screen.findByLabelText("Resposta escrita"), {
-      target: { value: "Good morning" },
-    });
+    fireEvent.change(await screen.findByLabelText("Resposta escrita"), { target: { value: "Olá" } });
     fireEvent.click(screen.getByRole("button", { name: "OK" }));
     expect(screen.getByText("Muito bem!")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(onFinish).toHaveBeenCalledWith(
-        expect.objectContaining({ correct: 1, total: 1, wrongIds: [] }),
-      ),
-    );
+    await waitFor(() => expect(onFinish).toHaveBeenCalledWith(
+      expect.objectContaining({ correct: 1, total: 1, wrongIds: [] }),
+    ));
   });
 
   it("does not reveal the correct answer after a miss", async () => {
-    const question = classOneQuiz("1.1", "mz").find((item) => item.id === "morning-meeting");
-    if (!question) throw new Error("Missing morning question");
+    const question = classOneQuiz("1.1", "mz").find((item) => item.id === "translate-en-pt-g1-hello");
+    if (!question) throw new Error("Missing Hello question");
     const onFinish = vi.fn();
     render(<ClassOneQuiz questions={[question]} onFinish={onFinish} />);
-    fireEvent.change(await screen.findByLabelText("Resposta escrita"), {
-      target: { value: "Good night" },
-    });
+    fireEvent.change(await screen.findByLabelText("Resposta escrita"), { target: { value: "Bom dia" } });
     fireEvent.click(screen.getByRole("button", { name: "OK" }));
     expect(screen.getByText("Vamos rever isto no fim.")).toBeInTheDocument();
-    expect(screen.queryByText("Resposta correta")).not.toBeInTheDocument();
-    expect(screen.queryByText("Good morning")).not.toBeInTheDocument();
-    await waitFor(() =>
-      expect(onFinish).toHaveBeenCalledWith(
-        expect.objectContaining({ correct: 0, wrongSources: ["g1-goodmorning"] }),
-      ),
-    );
+    expect(screen.queryByText("Olá")).not.toBeInTheDocument();
+    await waitFor(() => expect(onFinish).toHaveBeenCalledWith(
+      expect.objectContaining({ correct: 0, wrongSources: ["g1-hello"] }),
+    ));
+  });
+
+  it("mixes both directions and includes the four everyday combinations", () => {
+    const quiz = classOneQuiz("1.1", "mz");
+    expect(quiz).toHaveLength(12);
+    expect(quiz.filter((item) => item.promptLang === "en").length).toBeGreaterThan(0);
+    expect(quiz.filter((item) => item.promptLang === "pt").length).toBeGreaterThan(0);
+    expect(quiz.map((item) => item.prompt)).toEqual(expect.arrayContaining([
+      "Hello, how are you?", "Hi, good morning", "Oi, como está?", "Estou bem, obrigado",
+    ]));
   });
 });

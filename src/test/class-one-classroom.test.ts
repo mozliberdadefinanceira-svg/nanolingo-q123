@@ -41,8 +41,13 @@ describe("1ª Classe — sala de aula completa", () => {
     for (const topic of classOneTopics()) {
       const quiz = classOneQuiz(topic.id, "mz");
       expect(quiz.length).toBeGreaterThanOrEqual(topic.words.length);
-      expect(quiz.some((question) => question.kind === "scene")).toBe(true);
-      expect(quiz.some((question) => question.kind === "meaning")).toBe(true);
+      if (topic.id === "1.1") {
+        expect(quiz.every((question) => question.kind === "translate")).toBe(true);
+        expect(new Set(quiz.map((question) => question.promptLang))).toEqual(new Set(["en", "pt"]));
+      } else {
+        expect(quiz.some((question) => question.kind === "scene")).toBe(true);
+        expect(quiz.some((question) => question.kind === "meaning")).toBe(true);
+      }
       for (const question of quiz.filter((item) => item.kind === "scene")) {
         expect(question.scene?.icons.length).toBeGreaterThan(0);
         expect(question.english).toBeUndefined();
@@ -59,7 +64,7 @@ describe("1ª Classe — sala de aula completa", () => {
       "g1-this",
       "g1-that",
     ]);
-    expect(classOneRecoveryWords("1.1", ["morning-meeting"])).toEqual(["g1-goodmorning"]);
+    expect(classOneRecoveryWords("1.1", ["translate-pt-en-g1-goodmorning"])).toEqual(["g1-goodmorning"]);
   });
 
   it("teaches the article a explicitly, including when water does not use it", () => {
@@ -88,8 +93,8 @@ describe("1ª Classe — sala de aula completa", () => {
     const review = classOneReviewQuestions(ids, "mz");
     expect(review).toHaveLength(5);
     expect(review.map((question) => question.sourceId)).toEqual(ids);
-    expect(
-      review.every((question) => question.kind === "scene" || question.kind === "meaning"),
+      expect(
+        review.every((question) => question.kind === "scene" || question.kind === "meaning" || question.kind === "translate"),
     ).toBe(true);
   });
 

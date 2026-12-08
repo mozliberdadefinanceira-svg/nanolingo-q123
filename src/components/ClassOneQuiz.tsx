@@ -57,6 +57,10 @@ export function ClassOneQuiz({
 
   const promptParts = (item: QuizQuestion): SpokenPart[] => {
     const lang = speechLang("pt", p.locale);
+    if (item.kind === "translate")
+      return item.promptLang === "en"
+        ? [{ text: item.prompt ?? item.english ?? "", lang: "en-US", natural: true }]
+        : [];
     if (item.kind === "meaning")
       return [
         { text: CLASS_ONE_GENERIC.meaningPrompt, lang },
@@ -164,7 +168,7 @@ export function ClassOneQuiz({
     settle(ok);
   };
 
-  const wantsPortuguese = question.kind === "meaning";
+  const wantsPortuguese = question.kind === "meaning" || (question.kind === "translate" && question.promptLang === "en");
   const targetLanguage = wantsPortuguese ? speechLang("pt", p.locale) : "en-US";
 
   return (
@@ -195,12 +199,30 @@ export function ClassOneQuiz({
           </p>
         )}
         <h2 className="mt-1 font-display text-xl font-bold">
-          {question.kind === "scene" ? "O que dirias nesta cena?" : "Ouve e diz o significado"}
+          {question.kind === "scene"
+            ? "O que dirias nesta cena?"
+            : question.kind === "translate"
+              ? wantsPortuguese ? "Como se diz em português?" : "Como se diz em inglês?"
+              : "Ouve e diz o significado"}
         </h2>
       </div>
 
       {question.kind === "scene" && question.scene ? (
         <ClassOneScene scene={question.scene} sourceId={question.sourceId} large />
+      ) : question.kind === "translate" ? (
+        <div className="class-one-translation-prompt" data-source-lang={question.promptLang}>
+          <p>{question.prompt}</p>
+          {question.promptLang === "en" && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => speakSequence([{ text: question.prompt ?? "", lang: "en-US", natural: true }])}
+            >
+              <Volume2 /> Ouvir em inglês
+            </Button>
+          )}
+        </div>
       ) : (
         <button
           type="button"
@@ -215,7 +237,9 @@ export function ClassOneQuiz({
       <div className="rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
         {question.kind === "scene"
           ? "Sem áudio da resposta, sem opções e sem tradução."
-          : "Responde em português com o significado que aprendeste."}
+          : question.kind === "translate"
+            ? "Sem tradução, sem opções e sem guia de pronúncia."
+            : "Responde em português com o significado que aprendeste."}
       </div>
 
       {wasCorrect !== null && (

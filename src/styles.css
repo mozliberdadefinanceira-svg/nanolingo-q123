@@ -542,3 +542,98 @@ body { font-family: var(--font-sans); }
   .studio-highlight-pt { margin: 0; font-size: clamp(11px, 3.4cqw, 17px); }
   .studio-balloon { bottom: 1.2cqw; padding: .35em .7em; font-size: clamp(12px, 3.6cqw, 17px); }
 }
+
+/* Cumprimentos pilot only: compact screens, with capture controls always in the visible lower zone. */
+.greetings-lesson > div:first-child { margin-bottom: .35rem; }
+.greetings-lesson > div:first-child > span { padding: .2rem .65rem; font-size: 10px; }
+.greetings-lesson [data-mentor-emotion] { gap: .35rem; padding-block: 0; }
+.greetings-lesson [data-mentor-emotion] > button { width: 3rem; }
+.greetings-lesson [data-mentor-emotion] > div a,
+.greetings-lesson [data-mentor-emotion] > div button { min-height: 1.5rem; font-size: 10px; }
+.greetings-lesson h2 { overflow-wrap: anywhere; }
+.greetings-lesson [data-testid="class-one-theme-line"] { margin-top: .45rem; font-size: 15px; line-height: 1.35; }
+.greetings-lesson .studio-heading { margin-bottom: 4px; }
+.greetings-lesson .studio-heading h2 { font-size: clamp(18px, 5vw, 25px); }
+.greetings-lesson .morning-eyebrow { font-size: 8px; }
+.greetings-lesson .studio-live { font-size: 8px; }
+.greetings-lesson .studio-controls { min-height: 40px; padding-block: 2px; }
+.greetings-lesson .studio-controls button { width: 30px; height: 32px; }
+.greetings-lesson .studio-reference { margin-top: 5px; padding: 7px 10px; }
+.greetings-lesson .studio-reference strong { font-size: 17px; }
+.greetings-lesson .studio-reference p,
+.greetings-lesson .studio-reference small { font-size: 11px; }
+.greetings-lesson .studio-transcript { margin-top: 4px; font-size: 11px; }
+.greetings-lesson .studio-transcript div { max-height: 30dvh; overflow-y: auto; }
+
+.greetings-practice { gap: 5px; overflow: hidden; padding-bottom: 0; }
+.greetings-practice > div:first-child { height: 4px; flex-shrink: 0; }
+.greetings-practice > p { flex-shrink: 0; font-size: 10px; line-height: 1.2; }
+.greetings-practice-card { flex: 0 1 auto; min-height: 0; padding: .65rem .8rem; border-radius: 18px; }
+.greetings-practice-card h2 { margin-top: 0; font-size: clamp(24px, 8vw, 36px); line-height: 1.05; }
+.greetings-practice-card > p:first-child { font-size: 9px; }
+.greetings-practice-card > p[aria-label="Como se lê"] { margin-top: .25rem; font-size: 12px; line-height: 1.2; }
+.greetings-practice-card > button { min-height: 2rem; height: 2rem; margin-top: .4rem; padding-inline: .8rem; font-size: 11px; }
+.greetings-practice-translation { flex-shrink: 0; padding: .55rem .8rem; border-radius: 14px; }
+.greetings-practice-translation p { margin-top: 0 !important; font-size: 10px; }
+.greetings-practice-translation p:last-child { font-size: clamp(16px, 5vw, 21px) !important; line-height: 1.15; }
+.greetings-practice [role="status"]:not(.mic-language-cue) { padding: .35rem .6rem; border-radius: 12px; font-size: 12px; }
+.greetings-practice-mic-zone { z-index: 5; flex-shrink: 0; gap: 2px; margin-top: auto; padding-top: 3px; background: var(--background); }
+.greetings-practice-mic-zone > button { min-height: 1.65rem; height: 1.65rem; font-size: 10px; }
+.greetings-lesson .mic-language-cue { gap: 6px; padding: 3px 10px; border-width: 1px; border-radius: 12px; box-shadow: none; }
+.greetings-lesson .mic-language-cue > span:first-child { font-size: 24px; }
+.greetings-lesson .mic-language-cue > span:nth-child(2) { font-size: 10px; }
+.greetings-lesson .greetings-practice-mic > button[aria-label="Falar"] { width: 54px; height: 54px; }
+.greetings-lesson .greetings-practice-mic > button[aria-label="Falar"] svg { width: 25px; height: 25px; }
+
+.greetings-exercise { gap: 5px; overflow: hidden; }
+.greetings-exercise-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; font-size: 10px; color: var(--muted-foreground); }
+.greetings-exercise-heading span { display: flex; align-items: center; gap: 4px; font-weight: 800; text-transform: uppercase; }
+.greetings-exercise-heading svg { width: 13px; height: 13px; color: var(--accent); }
+.greetings-exercise-heading strong { color: var(--primary); font-size: 11px; }
+.greetings-exercise-progress { height: 4px; flex-shrink: 0; overflow: hidden; border-radius: 999px; background: var(--muted); }
+.greetings-exercise-progress span { display: block; width: 100%; height: 100%; transform-origin: left; background: var(--accent); transition: transform .2s; }
+.greetings-exercise-count { margin: 0; text-align: center; color: var(--muted-foreground); font-size: 10px; font-weight: 700; }
+.greetings-exercise-card { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 6px; overflow-y: auto; padding: .75rem; border: 2px solid var(--accent); border-radius: 18px; background: var(--card); text-align: center; }
+.greetings-exercise-card > p { margin: 0; color: var(--muted-foreground); font-size: 11px; font-weight: 700; }
+.greetings-exercise-card h2 { margin: 0; color: var(--primary); font-family: var(--font-display); font-size: clamp(23px, 7.5vw, 36px); font-weight: 800; line-height: 1.08; }
+.greetings-exercise-card small { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
+.greetings-exercise-card > button { flex-shrink: 0; font-size: 11px; }
+.greetings-exercise-answer { padding-top: 5px; border-top: 1px solid var(--border); }
+.greetings-exercise-answer strong { display: block; color: var(--accent-foreground); font-size: 20px; }
+.greetings-exercise-feedback { min-height: 26px; flex-shrink: 0; text-align: center; }
+.greetings-exercise-feedback p { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 0; font-size: 12px; font-weight: 800; }
+.greetings-exercise-feedback p[data-correct="true"] { color: var(--success); }
+.greetings-exercise-feedback p[data-correct="false"] { color: var(--accent-foreground); }
+.greetings-exercise-feedback svg { width: 14px; height: 14px; }
+.greetings-exercise-feedback small { color: var(--muted-foreground); font-size: 10px; }
+.greetings-exercise-mic-zone { z-index: 5; flex-shrink: 0; margin-inline: -4px; padding: 5px 4px 2px; border-top: 2px solid var(--accent); border-radius: 18px 18px 0 0; background: color-mix(in oklab, var(--accent) 9%, var(--background)); }
+.greetings-exercise-mic button[aria-label="Falar"] { background: var(--accent); color: var(--accent-foreground); outline: 4px solid color-mix(in oklab, var(--accent) 18%, transparent); }
+
+.class-one-translation-prompt { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow-y: auto; padding: 1rem; border: 2px solid var(--primary); border-radius: 20px; background: var(--card); text-align: center; }
+.class-one-translation-prompt p { margin: 0; overflow-wrap: anywhere; color: var(--primary); font-family: var(--font-display); font-size: clamp(24px, 8vw, 38px); font-weight: 800; line-height: 1.1; }
+.greetings-lesson [data-class-one-quiz] { gap: 6px; overflow: hidden; }
+.greetings-lesson [data-class-one-quiz] > div:nth-child(2) h2 { font-size: 17px; }
+.greetings-lesson [data-class-one-quiz] > div:nth-child(2) p { font-size: 9px; }
+.greetings-lesson [data-class-one-quiz] > div:nth-child(4) { flex-shrink: 0; padding: .45rem .65rem; font-size: 11px; }
+.greetings-lesson [data-class-one-quiz] > div:last-child { flex-shrink: 0; padding-bottom: 0; background: var(--background); }
+.greetings-lesson [data-class-one-quiz] .studio-quiz-scene { min-height: 100px; max-height: 30dvh; }
+
+.greetings-lesson [data-phase="complete"] [data-mentor-emotion],
+.greetings-lesson [data-mentor-emotion][class*="flex-col"] { gap: 3px; padding-block: 0; }
+.greetings-lesson [data-mentor-emotion][class*="flex-col"] > button { width: 7rem; }
+.greetings-lesson [data-mentor-emotion][class*="flex-col"] img,
+.greetings-lesson [data-mentor-emotion][class*="flex-col"] .nano-rig { height: 7rem; }
+
+@media (max-width: 640px) {
+  .greetings-lesson .studio-stage { aspect-ratio: 16/9; }
+  .greetings-lesson .studio-heading { margin-bottom: 3px; }
+  .greetings-lesson .studio-balloon { font-size: clamp(10px, 3.2cqw, 14px); }
+}
+@media (max-height: 700px) {
+  .greetings-lesson .studio-stage { aspect-ratio: 16/8.5; }
+  .greetings-practice-card { padding-block: .45rem; }
+  .greetings-practice-card h2 { font-size: 25px; }
+  .greetings-exercise-card { padding-block: .45rem; }
+  .greetings-exercise-card h2 { font-size: 24px; }
+  .greetings-lesson .mic-language-cue { display: none; }
+}

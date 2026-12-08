@@ -285,7 +285,7 @@ function speakNative(text: string, opts: { slow?: boolean; lang?: string } = {})
   afterCancel(synth, run, () => queueSpeech(synth, utterance(text, synth, opts.slow ? 0.8 : 0.95, opts.lang), run));
 }
 
-export type SpokenPart = { text: string; lang: string; pauseAfter?: number; slow?: boolean; pace?: "syllables" | "stretched"; speaker?: "teacher" | "student"; translation?: string; voiceRole?: "conversation" };
+export type SpokenPart = { text: string; lang: string; pauseAfter?: number; slow?: boolean; /** Natural conversational speed, without the slower teaching rate. */ natural?: boolean; pace?: "syllables" | "stretched"; speaker?: "teacher" | "student"; translation?: string; voiceRole?: "conversation" };
 
 /** Very slow reading broken into syllables: "hello" → "hel... lo", "Nice to meet you" → "Nice... to... meet... you". */
 export function syllabify(text: string): string {
@@ -487,7 +487,7 @@ function speakSequenceNative(parts: SpokenPart[], callbacks: SpeechSequenceCallb
     const part = parts[index];
     if (!part) { finished = true; clearTimeout(watchdog); clearProgress(); callbacks.onEnd?.(); return; }
     const fallback = attempt > 0 && part.lang.toLowerCase().startsWith("pt");
-    const audio = utterance(part.text, synth, part.slow ? slowRate : TEACHING_RATE, fallback ? "pt-BR" : part.lang);
+    const audio = utterance(part.text, synth, part.natural ? 1 : part.slow ? slowRate : TEACHING_RATE, fallback ? "pt-BR" : part.lang);
     if (fallback && !synth.getVoices().some((voice) => voice.lang.replace(/_/g, "-").toLowerCase() === "pt-br")) {
       audio.voice = null; audio.lang = "pt-BR";
     }

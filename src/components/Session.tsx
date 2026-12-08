@@ -57,7 +57,7 @@ function LanguageCue({ lang, compact = false }: { lang: string; compact?: boolea
   const english = lang.toLowerCase().startsWith("en");
   const flag = english ? "🇺🇸" : lang === "pt-BR" ? "🇧🇷" : "🇲🇿";
   return (
-    <div role="status" className={`${english ? "ring-blue-500 border-blue-600" : "ring-green-500 border-green-600"} ${compact ? "flex items-center gap-2 rounded-2xl border-2 bg-accent px-3 py-1.5 text-accent-foreground ring-4 animate-pulse" : "flex items-center gap-3 rounded-3xl border-4 bg-accent px-6 py-3 text-accent-foreground ring-4 shadow-[var(--shadow-pop)] animate-pulse"}`}>
+    <div role="status" className={`mic-language-cue ${english ? "ring-blue-500 border-blue-600" : "ring-green-500 border-green-600"} ${compact ? "flex items-center gap-2 rounded-2xl border-2 bg-accent px-3 py-1.5 text-accent-foreground ring-4 animate-pulse" : "flex items-center gap-3 rounded-3xl border-4 bg-accent px-6 py-3 text-accent-foreground ring-4 shadow-[var(--shadow-pop)] animate-pulse"}`}>
       <span className={compact ? "text-5xl leading-none drop-shadow-md" : "text-7xl leading-none drop-shadow-lg"} aria-hidden="true">{flag}</span>
       <span className={compact ? "font-display text-sm font-extrabold uppercase tracking-wide" : "font-display text-xl font-extrabold uppercase tracking-wide"}>{english ? "Fale em Inglês" : "Fale em Português"}</span>
       <Mic className={compact ? "h-4 w-4" : "h-5 w-5"} aria-hidden="true" />
@@ -72,7 +72,7 @@ export function MicButton(props: MicButtonProps) {
   return <VoiceMicButton {...props} />;
 }
 
-type MicButtonProps = { tap?: { correct: string; options?: string[] | undefined } | undefined; autoStart?: number; onListening?: (value: boolean) => void; onSilence?: (error: string) => void; lang: string; onResult: (alts: string[]) => void; disabled?: boolean; answer?: string | undefined; practice?: PracticeTarget | undefined; compact?: boolean };
+type MicButtonProps = { tap?: { correct: string; options?: string[] | undefined } | undefined; autoStart?: number; onListening?: (value: boolean) => void; onSilence?: (error: string) => void; lang: string; onResult: (alts: string[]) => void; disabled?: boolean; answer?: string | undefined; practice?: PracticeTarget | undefined; compact?: boolean; className?: string };
 
 /** "Não posso falar agora" in games and missions: three tap options plus a way back to the mic. */
 function TapPick({ tap, english, onPick }: { tap: { correct: string; options?: string[] | undefined }; english: boolean; onPick: (o: string) => void }) {
@@ -90,7 +90,7 @@ function TapPick({ tap, english, onPick }: { tap: { correct: string; options?: s
   );
 }
 
-function VoiceMicButton({ lang, onResult, disabled, answer, practice, autoStart = 0, onListening, onSilence, compact = false }: { autoStart?: number; onListening?: (value: boolean) => void; onSilence?: (error: string) => void; lang: string; onResult: (alts: string[]) => void; disabled?: boolean; answer?: string | undefined; practice?: PracticeTarget | undefined; compact?: boolean }) {
+function VoiceMicButton({ lang, onResult, disabled, answer, practice, autoStart = 0, onListening, onSilence, compact = false, className = "" }: { autoStart?: number; onListening?: (value: boolean) => void; onSilence?: (error: string) => void; lang: string; onResult: (alts: string[]) => void; disabled?: boolean; answer?: string | undefined; practice?: PracticeTarget | undefined; compact?: boolean; className?: string }) {
   const voice = useVoiceCapture();
   const on = voice.on;
   const [typed, setTyped] = useState("");
@@ -132,10 +132,10 @@ function VoiceMicButton({ lang, onResult, disabled, answer, practice, autoStart 
     return () => { active = false; clearTimeout(delay); voice.abort(); };
   }, [autoStart, ready, kb, disabled, offline, supported, lang]);
   if (!ready)
-    return <div className="flex flex-col items-center gap-3"><LanguageCue lang={lang} compact={compact} /><p className="rounded-2xl bg-muted px-5 py-3 text-sm font-semibold text-muted-foreground">A preparar o microfone…</p></div>;
+    return <div className={`flex flex-col items-center gap-3 ${className}`}><LanguageCue lang={lang} compact={compact} /><p className="rounded-2xl bg-muted px-5 py-3 text-sm font-semibold text-muted-foreground">A preparar o microfone…</p></div>;
   if (!supported || kb)
     return (
-      <div className="flex w-full flex-col items-center gap-3">
+      <div className={`flex w-full flex-col items-center gap-3 ${className}`}>
         <LanguageCue lang={lang} compact={compact} />
         {answer && !writing ? <><KeyboardChoices answer={answer} english={!lang.toLowerCase().startsWith("pt")} disabled={disabled} onPick={(o) => onResult([o])} />
           <button onClick={() => setWriting(true)} className="text-xs text-muted-foreground underline">Prefiro escrever</button></> : (
@@ -148,7 +148,7 @@ function VoiceMicButton({ lang, onResult, disabled, answer, practice, autoStart 
       </div>
     );
   return (
-    <div className={compact ? "flex flex-col items-center gap-1.5" : "flex flex-col items-center gap-3"}>
+    <div className={`${compact ? "flex flex-col items-center gap-1.5" : "flex flex-col items-center gap-3"} ${className}`}>
       <LanguageCue lang={lang} compact={compact} />
       <button
         disabled={disabled}

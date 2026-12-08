@@ -239,3 +239,11 @@
 - [x] Card de destaque só em espaço vazio
 - [x] Explicações curtas; pronúncia só em palavras difíceis
 - [x] Sem pedido de instalação na pré-visualização (só no site publicado)
+
+## Cumprimentos — prática, exercício e provinha
+- [ ] Compactar somente o Tema 1 e manter textos e microfone visíveis sem rolagem desnecessária.
+- [ ] Manter português calmo e tocar o inglês da prática em velocidade natural na voz Sulafat.
+- [ ] Criar exercício obrigatório inglês→português e português→inglês, com instruções únicas, ajuda opcional e repetição dos erros.
+- [ ] Misturar direções e frases combinadas na provinha sem ajuda, conservando as falas longas atuais.
+- [ ] Mudar as boas-vindas para “professora” apenas no Tema 1 e gravar as novas falas na Sulafat.
+- [ ] Testar regras e percurso autenticado em telemóvel e computador; outros temas permanecem inalterados.

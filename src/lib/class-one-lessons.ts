@@ -1,7 +1,7 @@
-import { LEVELS, ptAnswers, ptOf, type Locale, type Topic, type Word } from "./content";
+import { enAnswers, LEVELS, ptAnswers, ptOf, type Locale, type Topic, type Word } from "./content";
 import { matchKind, normalize, speechLang, type SpokenPart } from "./speech";
 import { CLASS_ONE_COACHING, classOneRepeatSeconds } from "./class-one-coaching";
-import { GREETINGS_CONVERSATION_START, GREETINGS_INTRO, GREETINGS_PRONUNCIATION, GREETINGS_REPEAT, GREETINGS_TEACHING, isGreetingsTopic } from "./greetings-lesson";
+import { GREETINGS_COMBOS, GREETINGS_CONVERSATION_START, GREETINGS_INTRO, GREETINGS_OPENING_BACK, GREETINGS_OPENING_FIRST, GREETINGS_PRONUNCIATION, GREETINGS_REPEAT, GREETINGS_TEACHING, isGreetingsTopic } from "./greetings-lesson";
 
 export type Scene = { icons: string[]; near?: boolean };
 export type WordTeaching = {
@@ -15,11 +15,14 @@ export type ConversationLine = { en: string; pt: string; why: string };
 export type QuizQuestion = {
   id: string;
   sourceId: string;
-  kind: "scene" | "meaning";
+  kind: "scene" | "meaning" | "translate";
   answer: string;
   accepted: string[];
   scene?: Scene;
   english?: string;
+  /** Cumprimentos: visible source expression, never its translation. */
+  prompt?: string;
+  promptLang?: "en" | "pt";
   /** An earlier theme's miss that must now be answered correctly; it never counts toward the 85%. */
   carry?: boolean;
   /** A mixing question repeated only to separate retries; it is not scored. */
@@ -767,7 +770,9 @@ export function classOneOpeningParts(
   if (!current || !definition) return [];
   const lang = speechLang("pt", locale);
   return [
-    { text: returning ? CLASS_ONE_GENERIC.openingBack : CLASS_ONE_GENERIC.openingFirst, lang },
+    { text: isGreetingsTopic(topicId)
+      ? returning ? GREETINGS_OPENING_BACK : GREETINGS_OPENING_FIRST
+      : returning ? CLASS_ONE_GENERIC.openingBack : CLASS_ONE_GENERIC.openingFirst, lang },
     {
       text: `${current.id.split(".")[1] === "1" ? "Tema 1" : `Tema ${current.id.split(".")[1]}`}. ${current.title}. ${isGreetingsTopic(topicId) ? GREETINGS_INTRO : definition.intro}`,
       lang,
@@ -939,10 +944,39 @@ export function classOneCoachingBlocks(sourceId: string, expression: string, tra
   ];
 }
 
+/** Cumprimentos: mixed translation directions plus the four approved everyday combinations. */
+function greetingsQuiz(current: Topic, locale: Locale): QuizQuestion[] {
+  const words = current.words.map((word, index): QuizQuestion => {
+    const direction = index % 2 === 0 ? "en-pt" : "pt-en";
+    return {
+      id: `translate-${direction}-${word.id}`,
+      sourceId: word.id,
+      kind: "translate",
+      prompt: direction === "en-pt" ? word.en : ptOf(word, locale),
+      promptLang: direction === "en-pt" ? "en" : "pt",
+      english: word.en,
+      answer: direction === "en-pt" ? ptOf(word, locale) : word.en,
+      accepted: direction === "en-pt" ? ptAnswers(word) : enAnswers(word),
+    };
+  });
+  const combos = GREETINGS_COMBOS.map((combo): QuizQuestion => ({
+    id: combo.id,
+    sourceId: combo.sourceId,
+    kind: "translate",
+    prompt: combo.direction === "en-pt" ? combo.en : combo.pt,
+    promptLang: combo.direction === "en-pt" ? "en" : "pt",
+    english: combo.en,
+    answer: combo.direction === "en-pt" ? combo.pt : combo.en,
+    accepted: combo.direction === "en-pt" ? combo.acceptedPt : combo.acceptedEn,
+  }));
+  return [...words, ...combos];
+}
+
 /** Every new expression of the theme is assessed at least once, so the 85% rule has enough questions. */
 export function classOneQuiz(topicId: string, locale: Locale): QuizQuestion[] {
   const current = topic(topicId);
   if (!current) return [];
+  if (isGreetingsTopic(topicId)) return greetingsQuiz(current, locale);
   const base = (DEFINITIONS[topicId]?.quiz ?? []).map((question) => {
     if (question.kind !== "meaning") return { ...question };
     const word = current.words.find((item) => item.id === question.sourceId);

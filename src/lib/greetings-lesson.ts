@@ -24,3 +24,38 @@ export const GREETINGS_PRONUNCIATION: Record<string, string> = {
 export const GREETINGS_REPEAT = "Agora repete... com calma.";
 export const GREETINGS_INTRO = "Vais aprender a cumprimentar... perguntar como a pessoa está... e responder.";
 export const GREETINGS_CONVERSATION_START = "Agora... uma pequena conversa.";
+
+/** Only this pilot lesson changes the teacher's gender; every other theme keeps its original narration. */
+export const GREETINGS_OPENING_FIRST = "Bem-vindo à tua primeira aula. Eu sou a tua professora e vou explicar tudo com calma. Primeiro ouves e prestas atenção. Depois praticas comigo e, no fim, fazes uma pequena provinha sem ajuda.";
+export const GREETINGS_OPENING_BACK = "Bem-vindo de volta. Vou ser a tua professora nesta aula. Primeiro ouves a explicação completa. Depois praticas cada expressão comigo e, no fim, fazes uma pequena provinha sem ajuda.";
+
+/** Spoken once at the start of each direction, never repeated for every item. */
+export const GREETINGS_EXERCISE_EN_PT = "Agora vamos treinar sem a tradução. Ouve a expressão em inglês e diz em português o que significa. As que errares voltam até acertares.";
+export const GREETINGS_EXERCISE_PT_EN = "Agora vamos fazer o contrário. Lê a expressão em português e diz em inglês. Se te esqueceres, podes ver e ouvir a resposta. As que errares voltam até acertares.";
+
+export type GreetingCombo = {
+  id: string;
+  sourceId: string;
+  en: string;
+  pt: string;
+  direction: "en-pt" | "pt-en";
+  acceptedEn: string[];
+  acceptedPt: string[];
+};
+/** Everyday combinations requested for the unaided quiz; no vocabulary beyond the approved examples. */
+export const GREETINGS_COMBOS: GreetingCombo[] = [
+  { id: "combo-hello-how", sourceId: "g1-howareyou", en: "Hello, how are you?", pt: "Olá, como está?", direction: "en-pt", acceptedEn: ["Hello, how are you?"], acceptedPt: ["Olá, como está?", "Olá, como estás?", "Oi, como está?", "Oi, como estás?"] },
+  { id: "combo-hi-morning", sourceId: "g1-goodmorning", en: "Hi, good morning", pt: "Oi, bom dia", direction: "en-pt", acceptedEn: ["Hi, good morning"], acceptedPt: ["Oi, bom dia", "Olá, bom dia"] },
+  { id: "combo-oi-como", sourceId: "g1-howareyou", en: "Hi, how are you?", pt: "Oi, como está?", direction: "pt-en", acceptedEn: ["Hi, how are you?", "Hello, how are you?"], acceptedPt: ["Oi, como está?", "Oi, como estás?"] },
+  { id: "combo-bem-obrigado", sourceId: "g1-imgoodtoo", en: "I'm good, thank you", pt: "Estou bem, obrigado", direction: "pt-en", acceptedEn: ["I'm good, thank you", "I am good, thank you", "I'm good, thanks", "I am good, thanks"], acceptedPt: ["Estou bem, obrigado", "Estou bem, obrigada"] },
+];
+
+/** A miss moves behind the next item instead of blocking the whole exercise on one expression. */
+export function greetingsRetryQueue<T>(queue: T[], index: number): T[] {
+  const item = queue[index];
+  if (!item || queue.length < 2) return [...queue];
+  const output = [...queue];
+  output.splice(index, 1);
+  output.splice(Math.min(output.length, index + 1), 0, item);
+  return output;
+}

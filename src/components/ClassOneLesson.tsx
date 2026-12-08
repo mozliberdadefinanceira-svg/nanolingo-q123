@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, Mic, Volume2 } from "lucide-react";
 import { ClassOneStudio } from "@/components/ClassOneStudio";
 import { ClassOneRepetition } from "@/components/ClassOneRepetition";
+import { GreetingsExercise } from "@/components/GreetingsExercise";
 import { unlockRepetitionClock } from "@/lib/repetition-clock";
 import { classOneStudioFrame, estimateStudioDuration } from "@/lib/class-one-studio";
 import {
@@ -38,7 +39,7 @@ export type ClassOneLessonResult = {
   wrongIds: string[];
   struggledIds: string[];
 };
-type Phase = "opening" | "teach" | "repeat" | "practice" | "quizIntro" | "quiz" | "recoveryIntro" | "complete";
+type Phase = "opening" | "teach" | "repeat" | "practice" | "exercise" | "quizIntro" | "quiz" | "recoveryIntro" | "complete";
 
 export function ClassOneLesson({
   topic,
@@ -52,7 +53,8 @@ export function ClassOneLesson({
   onFinish: (result: ClassOneLessonResult) => void;
 }) {
   // Cumprimentos speaks with its own single voice; set before any child effect starts audio.
-  setVoiceScope(isGreetingsTopic(topic.id) ? "greetings" : null);
+  const greetings = isGreetingsTopic(topic.id);
+  setVoiceScope(greetings ? "greetings" : null);
   useEffect(() => () => setVoiceScope(null), []);
   const [started, setStarted] = useState(false);
   const [phase, setPhase] = useState<Phase>("opening");
@@ -114,7 +116,7 @@ export function ClassOneLesson({
   });
 
   useEffect(() => {
-    if (!started || phase === "quiz" || phase === "complete" || phase === "repeat") return;
+    if (!started || phase === "exercise" || phase === "quiz" || phase === "complete" || phase === "repeat") return;
     setAudioProblem(false);
     setPaused(false);
     let parts: SpokenPart[] = [];
@@ -134,7 +136,7 @@ export function ClassOneLesson({
       parts = [
         ...(practiceIndex === 0 ? [{ text: CLASS_ONE_GENERIC.practiceStart, lang }] : []),
         { text: CLASS_ONE_GENERIC.practicePrompt, lang },
-        { text: word.en, lang: "en-US" },
+        { text: word.en, lang: "en-US", natural: greetings },
       ];
       next = () => {
         if (automatic) setAutoRequest((value) => value + 1);
@@ -253,7 +255,7 @@ export function ClassOneLesson({
           setHeard(null);
           setAutoRequest(0);
           if (practiceIndex + 1 < practiceWords.length) setPracticeIndex((value) => value + 1);
-          else setPhase("quizIntro");
+          else setPhase(greetings ? "exercise" : "quizIntro");
         },
         onError: () => {
           setPracticeFeedback(null);
@@ -300,9 +302,11 @@ export function ClassOneLesson({
     phase === "opening"
       ? "Apresentação"
       : phase === "teach" || phase === "repeat"
-        ? "Explicação do professor"
+        ? greetings ? "Explicação da professora" : "Explicação do professor"
         : phase === "practice"
           ? "Prática guiada"
+          : phase === "exercise"
+            ? "Exercício de tradução"
           : phase === "quiz"
             ? "Provinha"
             : phase === "complete"
@@ -311,7 +315,7 @@ export function ClassOneLesson({
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col"
+      className={`flex min-h-0 flex-1 flex-col ${greetings ? "greetings-lesson" : ""}`}
       data-class-one-lesson={topic.id}
       data-phase={phase}
     >
@@ -403,7 +407,7 @@ export function ClassOneLesson({
         </div>
       ) : phase === "practice" && word ? (
         <div
-          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2"
+          className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2 ${greetings ? "greetings-practice" : ""}`}
           data-practice-word={word.id}
         >
           <div className="h-2 overflow-hidden rounded-full bg-muted">
@@ -415,7 +419,7 @@ export function ClassOneLesson({
           <p className="text-center text-xs font-bold text-muted-foreground">
             Expressão {practiceIndex + 1} de {practiceWords.length}
           </p>
-          <div className="rounded-3xl border-2 border-primary/30 bg-card p-5 text-center shadow-[var(--shadow-pop)]">
+          <div className={`rounded-3xl border-2 border-primary/30 bg-card p-5 text-center shadow-[var(--shadow-pop)] ${greetings ? "greetings-practice-card" : ""}`}>
             <p className="text-xs font-extrabold uppercase tracking-wide text-primary">Inglês</p>
             <h2 className="mt-1 break-words font-display text-4xl font-extrabold text-primary">
               {word.en}
@@ -433,7 +437,7 @@ export function ClassOneLesson({
               Ouvir
             </Button>
           </div>
-          <div className="rounded-2xl bg-secondary p-4 text-center">
+          <div className={`rounded-2xl bg-secondary p-4 text-center ${greetings ? "greetings-practice-translation" : ""}`}>
             <p className="text-xs font-extrabold uppercase tracking-wide text-secondary-foreground/70">
               Português
             </p>
@@ -451,7 +455,7 @@ export function ClassOneLesson({
             </div>
           )}
           {heard && <p className="text-center text-xs text-muted-foreground">Ouvi: “{heard}”</p>}
-          <div className="mt-auto flex flex-col items-center gap-2">
+          <div className={`mt-auto flex flex-col items-center gap-2 ${greetings ? "greetings-practice-mic-zone" : ""}`}>
             <Button
               type="button"
               variant="ghost"
@@ -470,9 +474,18 @@ export function ClassOneLesson({
               lang="en-US"
               autoStart={automatic ? autoRequest : 0}
               onResult={answerPractice}
+              compact={greetings}
+              className={greetings ? "greetings-practice-mic" : ""}
             />
           </div>
         </div>
+      ) : phase === "exercise" && greetings ? (
+        <GreetingsExercise
+          key={`exercise-${cycle}`}
+          words={practiceWords}
+          locale={locale}
+          onFinish={() => setPhase("quizIntro")}
+        />
       ) : phase === "quiz" ? (
         <ClassOneQuiz key={`quiz-${cycle}`} questions={questions} onFinish={finishQuiz} />
       ) : phase === "complete" ? (
