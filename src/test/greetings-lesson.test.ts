@@ -36,7 +36,7 @@ describe("Cumprimentos (1.1)", () => {
   });
   it("never falls back to another recorded voice or the browser in Cumprimentos", async () => {
     setVoiceScope("greetings");
-    expect(recordedClip([{ text: "Thank you", lang: "en-US" }], true)).toBeUndefined();
+    expect(recordedClip([{ text: "Totally unrecorded phrase", lang: "en-US" }], true)).toBeUndefined();
     const onError = vi.fn();
     speakSequence([{ text: "Frase sem qualquer gravação Sulafat", lang: "pt-PT" }], { onError });
     await vi.waitFor(() => expect(onError).toHaveBeenCalledOnce());

@@ -34,7 +34,7 @@ describe('hard-word pronunciation and unassessed repetition', () => {
   });
   it('gives the article repetition without adding a new assessed vocabulary item', () => {
     const blocks = classOneBlocks('1.9', 'mz');
-    expect(blocks.find(b => b.id === 'memory-article-a')).toBeDefined();
+    expect(blocks.find(b => b.id === 'teach-article-a')).toBeDefined();
     expect(blocks.find(b => b.id === 'pronounce-article-a')?.repeat?.seconds).toBe(5);
     expect(classOneTopics().find(t => t.id === '1.9')?.words).toHaveLength(5);
   });

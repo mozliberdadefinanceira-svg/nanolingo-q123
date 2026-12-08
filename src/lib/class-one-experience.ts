@@ -7,7 +7,7 @@ export const CLASS_ONE_OPENING_BACK =
   "Bem-vindo de volta. Vou ser a tua professora nesta aula. Primeiro ouves a explicação completa. Depois praticas cada expressão comigo e, no fim, fazes uma pequena provinha sem ajuda.";
 
 /** Only themes with every Sulafat clip enter the strict recorded-only scope; incomplete themes keep their safe legacy audio. */
-export const SULAFAT_READY_TOPICS = new Set(["1.1", "1.2"]);
+export const SULAFAT_READY_TOPICS = new Set(["1.1","1.2","1.3","1.4","1.5","1.6","1.7","1.8","1.9","1.10"]);
 export const hasCompleteClassOneSulafat = (topicId: string) => SULAFAT_READY_TOPICS.has(topicId);
 
 /** Quiz introduction for the audio-only quiz of Sulafat-ready themes. */

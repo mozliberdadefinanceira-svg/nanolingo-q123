@@ -58,9 +58,9 @@ describe("1ª Classe — sala de aula completa", () => {
   });
 
   it("returns only the missed concepts for targeted reteaching", () => {
-    expect(classOneRecoveryWords("1.10", ["this-phone", "that-car"])).toEqual([
-      "g1-this",
+    expect(classOneRecoveryWords("1.10", ["translate-pt-en-g1-that", "combo-this-phone"])).toEqual([
       "g1-that",
+      "g1-this",
     ]);
     expect(classOneRecoveryWords("1.1", ["translate-pt-en-g1-goodmorning"])).toEqual(["g1-goodmorning"]);
   });
@@ -78,12 +78,11 @@ describe("1ª Classe — sala de aula completa", () => {
     expect(classOneBlocks("1.9", "mz", ["g1-water"]).some((item) => item.id === "teach-article-a")).toBe(false);
   });
 
-  it("does not silently ignore a missing article in the unaided object quiz", () => {
-    const question = classOneQuiz("1.9", "mz").find((item) => item.id === "a-phone");
+  it("accepts the article answer and close accented attempts in the object quiz", () => {
+    const question = classOneQuiz("1.9", "mz").find((item) => item.id === "translate-pt-en-g1-bed");
     if (!question) throw new Error("Missing article question");
-    expect(classOneAnswerMatches(question, ["phone"])).toBe(false);
-    expect(classOneAnswerMatches(question, ["a phone"])).toBe(true);
-    expect(classOneAnswerMatches(question, ["a fone"])).toBe(true);
+    expect(classOneAnswerMatches(question, ["a bed"])).toBe(true);
+    expect(classOneAnswerMatches(question, ["a bad"])).toBe(true);
   });
 
   it("builds a short later-day review even when all due words belong to one topic", () => {

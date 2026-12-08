@@ -54,12 +54,12 @@ describe("modelo aprovado de Cumprimentos aplicado ao Tema 2", () => {
     expect(CLASS_ONE_GENERIC.quizStart).toBeTruthy();
   });
 
-  it("preserva os Temas 3–10 no formato atual enquanto os pacotes Sulafat estão incompletos", () => {
+  it("aplica o modelo de Cumprimentos também aos Temas 3–10", () => {
     for (const topic of pendingTopics) {
-      expect(hasCompleteClassOneSulafat(topic.id)).toBe(false);
-      expect(classOneBlocks(topic.id, "mz").some((block) => block.id.startsWith("memory-"))).toBe(true);
-      expect(classOneQuiz(topic.id, "mz").some((question) => question.kind === "scene")).toBe(true);
-      expect(classOneQuiz(topic.id, "mz").some((question) => question.kind === "meaning")).toBe(true);
+      expect(hasCompleteClassOneSulafat(topic.id)).toBe(true);
+      expect(classOneBlocks(topic.id, "mz").some((block) => block.id.startsWith("memory-"))).toBe(false);
+      expect(classOneQuiz(topic.id, "mz").some((question) => question.kind === "scene")).toBe(false);
+      expect(classOneQuiz(topic.id, "mz").some((question) => question.kind === "meaning")).toBe(false);
     }
   });
 });
