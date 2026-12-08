@@ -5,7 +5,7 @@ import { ClassOneQuiz, type ClassOneQuizResult } from "@/components/ClassOneQuiz
 import { Mentor } from "@/components/Mentor";
 import { Button } from "@/components/ui/button";
 import { CLASS_ONE_GENERIC, classOneWordTopic, type QuizQuestion } from "@/lib/class-one-lessons";
-import { hasCompleteClassOneSulafat } from "@/lib/class-one-experience";
+import { CLASS_ONE_AUDIO_REVIEW_START, hasCompleteClassOneSulafat } from "@/lib/class-one-experience";
 import type { Locale } from "@/lib/content";
 import { speakSequence, speechLang } from "@/lib/speech";
 import { unlockHandsFree } from "@/lib/handsfree";
@@ -28,7 +28,7 @@ export function ClassOneReview({
 
   const start = () => {
     unlockHandsFree(false);
-    speakSequence([{ text: CLASS_ONE_GENERIC.reviewStart, lang: speechLang("pt", locale) }], {
+    speakSequence([{ text: sulafat ? CLASS_ONE_AUDIO_REVIEW_START : CLASS_ONE_GENERIC.reviewStart, lang: speechLang("pt", locale) }], {
       onEnd: () => setStage("quiz"),
       onError: () => setStage("quiz"),
     });

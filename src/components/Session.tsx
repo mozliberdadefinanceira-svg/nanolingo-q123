@@ -119,6 +119,7 @@ function VoiceMicButton({ lang, onResult, disabled, answer, practice, autoStart 
   const startedRequest = useRef(0);
   useEffect(() => { onListening?.(on && voice.ready); }, [on, voice.ready, onListening]);
   useEffect(() => { const unsubscribe = subscribeSpeech(() => { if (isSpeechActive()) voice.abort(); }); return () => { unsubscribe(); onListening?.(false); }; }, []);
+  useEffect(() => { if (disabled) voice.abort(); }, [disabled]);
   useEffect(() => {
     if (!autoStart || startedRequest.current === autoStart || !ready || kb || disabled || !supported) return;
     startedRequest.current = autoStart;
@@ -162,7 +163,7 @@ function VoiceMicButton({ lang, onResult, disabled, answer, practice, autoStart 
       >
         <Mic className={compact ? "h-7 w-7" : "h-11 w-11"} />
       </button>
-      <span role="status" className={compact ? "text-[11px] font-semibold text-muted-foreground" : "text-sm font-semibold text-muted-foreground"}>{on ? (voice.ready ? "🟢 Pode falar agora" : "🎙️ A abrir o microfone…") : "Toca no microfone e fala"}</span>
+      <span role="status" className={compact ? "text-[11px] font-semibold text-muted-foreground" : "text-sm font-semibold text-muted-foreground"}>{disabled ? "A aguardar o áudio…" : on ? (voice.ready ? "🟢 Pode falar agora" : "🎙️ A abrir o microfone…") : "Toca no microfone e fala"}</span>
       <VoiceLive compact={compact} on={on} ready={voice.ready} speaking={voice.speaking} interim={voice.interim} message={voice.message} error={voice.error} answer={answer} practice={practice} onKeyboard={() => { keyboardPreferred = true; setKb(true); }} />
       <button onClick={() => { keyboardPreferred = true; setKb(true); }} className={`flex items-center gap-1 ${compact ? "text-[10px]" : "text-xs"} text-muted-foreground underline`}><Keyboard className="h-3 w-3" />Usar teclado</button>
     </div>

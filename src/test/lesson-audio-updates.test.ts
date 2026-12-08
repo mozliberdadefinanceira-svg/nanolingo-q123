@@ -57,7 +57,7 @@ describe("recorded-only curriculum", () => {
       onended: (() => void) | null = null;
       onerror: (() => void) | null = null;
       constructor(_url: string) { setTimeout(() => this.onloadedmetadata?.(), 1); }
-      play() { rates.push(this.playbackRate); this.onplaying?.(); setTimeout(() => this.onended?.(), 10); return Promise.resolve(); }
+      play() { rates.push(this.playbackRate); this.onplaying?.(); setTimeout(() => { this.currentTime = 100000; this.onended?.(); }, 10); return Promise.resolve(); }
       pause() {}
     }
     vi.stubGlobal("Audio", AudioClip); vi.stubGlobal("speechSynthesis", { speak: native, cancel: vi.fn() });

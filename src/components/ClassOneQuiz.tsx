@@ -18,7 +18,6 @@ import {
 } from "@/lib/class-one-lessons";
 import { recordAnswer, useProgress } from "@/lib/progress";
 import { matchKind, normalize, pauseSpeech, resumeSpeech, speakSequence, speechLang, type SpokenPart } from "@/lib/speech";
-import { voiceClip } from "@/lib/voice-audio";
 import { unlockHandsFree } from "@/lib/handsfree";
 
 export type ClassOneQuizResult = {
@@ -56,8 +55,13 @@ export function ClassOneQuiz({
   const automatic = greetings ? sharedAutomatic : localAutomatic;
   const setAutomatic = greetings ? setSharedAutomatic : setLocalAutomatic;
   const [autoRequest, setAutoRequest] = useState(0);
+  const automaticRef = useRef(automatic);
+  automaticRef.current = automatic;
+  const [replayPrompt, setReplayPrompt] = useState(0);
+  const [readyTurn, setReadyTurn] = useState<string | null>(null);
   const [audioProblem, setAudioProblem] = useState(false);
   const question = queue[index];
+  const turn = `${index}-${question?.id}-${replayPrompt}`;
   const finished = useRef(false);
   const stopAudio = useRef<(() => void) | undefined>(undefined);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -67,9 +71,7 @@ export function ClassOneQuiz({
     if (item.kind === "translate")
       return item.promptLang === "en"
         ? [{ text: item.prompt ?? item.english ?? "", lang: "en-US", natural: true, brisk: true }]
-        : greetings && !voiceClip([{ text: item.prompt ?? "", lang }])
-          ? []
-          : [{ text: item.prompt ?? "", lang }];
+        : [{ text: item.prompt ?? "", lang }];
     if (item.kind === "meaning")
       return [
         { text: CLASS_ONE_GENERIC.meaningPrompt, lang },
@@ -80,16 +82,19 @@ export function ClassOneQuiz({
 
   useEffect(() => {
     if (!question || wasCorrect !== null || refresher) return;
+    setReadyTurn(null);
+    setAutoRequest(0);
     setAudioProblem(false);
     const stop = speakSequence(promptParts(question), {
       onEnd: () => {
-        if (automatic) setAutoRequest((value) => value + 1);
+        setReadyTurn(turn);
+        if (automaticRef.current) setAutoRequest((value) => value + 1);
       },
       onError: () => setAudioProblem(true),
     });
     stopAudio.current = stop;
     return () => stop();
-  }, [question?.id, wasCorrect, automatic, refresher]);
+  }, [question?.id, index, wasCorrect, refresher, replayPrompt]);
 
   useEffect(
     () => () => {
@@ -112,6 +117,8 @@ export function ClassOneQuiz({
     nextResolved: string[],
     refresh: string | null,
   ) => {
+    setAutoRequest(0);
+    setReadyTurn(null);
     setHeard(null);
     setWasCorrect(null);
     setQueue(nextQueue);
@@ -220,19 +227,11 @@ export function ClassOneQuiz({
         <ClassOneScene scene={question.scene} sourceId={question.sourceId} large />
       ) : question.kind === "translate" ? (
         <div className="class-one-translation-prompt" data-source-lang={question.promptLang} data-testid="quiz-audio-only">
-          {/* Class 1 audio-only quiz; written Portuguese is solely a missing-recording safety fallback. */}
-          {question.promptLang === "pt" && greetings && !voiceClip([{ text: question.prompt ?? "", lang: speechLang("pt", p.locale) }]) && <p>{question.prompt}</p>}
           <button
             type="button"
             className="class-one-audio-prompt"
             aria-label={question.promptLang === "en" ? "Ouvir outra vez em inglês" : "Ouvir outra vez em português"}
-            onClick={() =>
-              speakSequence(
-                question.promptLang === "en"
-                  ? [{ text: question.prompt ?? "", lang: "en-US", natural: true, brisk: true }]
-                  : [{ text: question.prompt ?? "", lang: speechLang("pt", p.locale) }],
-              )
-            }
+            onClick={() => setReplayPrompt(value => value + 1)}
           >
             <span aria-hidden="true">{question.promptLang === "en" ? "🇺🇸" : p.locale === "br" ? "🇧🇷" : "🇲🇿"}</span>
             <Volume2 aria-hidden="true" />
@@ -270,7 +269,7 @@ export function ClassOneQuiz({
       {heard && <p className="text-center text-xs text-muted-foreground">Ouvi: “{heard}”</p>}
       {audioProblem && (
         <p role="alert" className="text-center text-xs text-muted-foreground">
-          O áudio não arrancou. Podes continuar: toca no microfone quando estiveres pronto.
+          O áudio não arrancou. Tenta ouvir de novo antes de responder.
         </p>
       )}
 
@@ -291,9 +290,10 @@ export function ClassOneQuiz({
         </Button>
         {wasCorrect === null && (
           <MicButton
-            key={question.id}
+            key={turn}
             lang={targetLanguage}
-            autoStart={automatic ? autoRequest : 0}
+            disabled={readyTurn !== turn}
+            autoStart={automatic && readyTurn === turn ? autoRequest : 0}
             onResult={answer}
             compact
           />

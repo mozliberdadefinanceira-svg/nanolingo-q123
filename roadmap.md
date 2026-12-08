@@ -1,5 +1,10 @@
 # NanoLingo — expansão da trilha
 
+## Correção da sequência de voz da Classe 1
+- [ ] Regravar em Sulafat as duas instruções de repetição automática e completar 37 textos portugueses ausentes (57 chaves em pt-PT/pt-BR); bloqueado por `credits_exhausted`. Entretanto usar a gravação existente “Agora repete... com calma.”, sem mandar clicar.
+- [x] Exigir áudio concluído antes da captura na prática, exercício e provinha; falhas permitem repetir áudio, nunca abrir microfone silencioso.
+- [x] Remover texto de segurança da provinha e testar sequência, repetição e transição entre perguntas nos dez temas.
+
 ## Amostra isolada Good morning
 - [x] Criar /amostra-good-morning com quadro branco animado, mão seguindo o traço, nascer do sol, personagens e legendas pelo relógio do áudio; aulas intactas.
 - [x] Reutilizar apenas trechos da Ava enviada, português calmo aprovado e inglês restaurado ao ritmo normal; nenhuma mudança global de voz.

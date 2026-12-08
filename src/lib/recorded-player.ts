@@ -77,7 +77,11 @@ export function playRecordedClip(clip: RecordedClip, callbacks: RecordedPlayback
       removeGestureListeners();
       const retry = () => {
         if (stopped) return;
-        clear();
+        // Retain the cached Blob URL while retrying the same recording; clear() revokes it.
+        clearInterval(timer);
+        clearTimeout(watchdog);
+        removeGestureListeners();
+        removeGestureListeners = () => {};
         startWatchdog();
         attemptPlay();
       };
@@ -111,7 +115,11 @@ export function playRecordedClip(clip: RecordedClip, callbacks: RecordedPlayback
     timer = setInterval(tick, 20);
     tick();
   };
-  audio.onended = finish;
+  audio.onended = () => {
+    // An empty/truncated file is not a spoken prompt: never report successful completion.
+    if (started && audio.currentTime >= clip.end - 0.15) finish();
+    else fail();
+  };
   audio.onerror = fail;
   if (fromCache) void savedAudioUrl(clip.url).then((url) => {
     if (stopped) { if (url) URL.revokeObjectURL(url); return; }

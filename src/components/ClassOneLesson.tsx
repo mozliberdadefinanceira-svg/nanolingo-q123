@@ -29,7 +29,7 @@ import {
   type TeacherBlock,
 } from "@/lib/class-one-lessons";
 import { ptOf, type Locale, type Topic, type Word } from "@/lib/content";
-import { CLASS_ONE_AUDIO_QUIZ_START, hasCompleteClassOneSulafat } from "@/lib/class-one-experience";
+import { CLASS_ONE_AUTO_PRACTICE_PROMPT, CLASS_ONE_AUDIO_QUIZ_START, hasCompleteClassOneSulafat } from "@/lib/class-one-experience";
 import { recordAnswer, update, useProgress } from "@/lib/progress";
 import { pronunciationGuide } from "@/lib/pronunciation";
 import { enAnswers } from "@/lib/content";
@@ -70,6 +70,9 @@ export function ClassOneLesson({
   const automatic = enhanced ? sharedAutomatic : localAutomatic;
   const setAutomatic = enhanced ? setSharedAutomatic : setLocalAutomatic;
   const [autoRequest, setAutoRequest] = useState(0);
+  const automaticRef = useRef(automatic);
+  automaticRef.current = automatic;
+  const [readyPractice, setReadyPractice] = useState<string | null>(null);
   const [practiceFeedback, setPracticeFeedback] = useState<boolean | null>(null);
   const [heard, setHeard] = useState<string | null>(null);
   const [audioProblem, setAudioProblem] = useState(false);
@@ -88,6 +91,7 @@ export function ClassOneLesson({
   );
   const block = blocks[blockIndex] as TeacherBlock | undefined;
   const word = practiceWords[practiceIndex];
+  const practiceTurn = `${practiceIndex}-${word?.id}-${replay}`;
   const p = useProgress();
   const fresh = useMemo(() => classOneQuiz(topic.id, locale), [topic.id, locale]);
   const carryIds = (p.classOneCarry ?? []).filter((id) => !topic.words.some((item) => item.id === id));
@@ -139,13 +143,16 @@ export function ClassOneLesson({
       };
     } else if (phase === "practice") {
       if (!word || practiceFeedback !== null) return;
+      setReadyPractice(null);
+      setAutoRequest(0);
       parts = [
-        ...(practiceIndex === 0 ? [{ text: CLASS_ONE_GENERIC.practiceStart, lang }] : []),
-        { text: CLASS_ONE_GENERIC.practicePrompt, lang },
+        ...(!enhanced && practiceIndex === 0 ? [{ text: CLASS_ONE_GENERIC.practiceStart, lang }] : []),
+        { text: enhanced ? CLASS_ONE_AUTO_PRACTICE_PROMPT : CLASS_ONE_GENERIC.practicePrompt, lang },
         { text: word.en, lang: "en-US", natural: enhanced, brisk: enhanced },
       ];
       next = () => {
-        if (automatic) setAutoRequest((value) => value + 1);
+        setReadyPractice(practiceTurn);
+        if (automaticRef.current) setAutoRequest((value) => value + 1);
       };
     } else if (phase === "quizIntro") {
       parts = [{ text: enhanced ? CLASS_ONE_AUDIO_QUIZ_START : CLASS_ONE_GENERIC.quizStart, lang }];
@@ -156,7 +163,9 @@ export function ClassOneLesson({
     }
     setNarration({ elapsed: 0, duration: estimateStudioDuration(parts) });
     const stop = speakSequence(parts, {
-      ...afterSpoken(next),
+      ...(phase === "practice"
+        ? { onEnd: next, onError: () => { setAudioProblem(true); setReadyPractice(null); setAutoRequest(0); } }
+        : afterSpoken(next)),
       onProgress: setNarration,
     });
     return () => stop();
@@ -168,7 +177,6 @@ export function ClassOneLesson({
     practiceIndex,
     practiceFeedback,
     word?.id,
-    automatic,
     replay,
     cycle,
   ]);
@@ -439,7 +447,7 @@ export function ClassOneLesson({
               type="button"
               variant="secondary"
               className="mt-3"
-              onClick={() => speak(word.en)}
+              onClick={() => setReplay((value) => value + 1)}
             >
               <Volume2 className="h-5 w-5" />
               Ouvir
@@ -479,9 +487,10 @@ export function ClassOneLesson({
             </Button>
             {practiceFeedback === null && (
               <MicButton
-                key={`${word.id}-${practiceIndex}`}
+                key={practiceTurn}
                 lang="en-US"
-                autoStart={automatic ? autoRequest : 0}
+                disabled={readyPractice !== practiceTurn}
+                autoStart={automatic && readyPractice === practiceTurn ? autoRequest : 0}
                 onResult={answerPractice}
                 compact={enhanced}
                 className={enhanced ? "greetings-practice-mic" : ""}
@@ -497,6 +506,7 @@ export function ClassOneLesson({
               </button>
             )}
           </div>
+          <AudioProblem visible={audioProblem} onRetry={() => setReplay((value) => value + 1)} />
         </div>
       ) : phase === "exercise" && enhanced ? (
         <GreetingsExercise
