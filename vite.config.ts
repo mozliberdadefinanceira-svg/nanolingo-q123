@@ -25,6 +25,8 @@ export default defineConfig({
         devOptions: { enabled: false },
         workbox: {
           globPatterns: ["**/*.{js,css,png,svg,webmanifest,woff2}"],
+          // Lesson scripts plus the Class 1 voice pack exceed the 2 MiB default; keep them precached for offline lessons.
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: null,
           // Separate boot URL keeps ordinary HTML navigations NetworkFirst (never precache-first).
           additionalManifestEntries: [{ url: "/?offline-shell=1", revision: new Date().toISOString() }],

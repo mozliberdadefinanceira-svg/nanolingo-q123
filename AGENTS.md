@@ -73,3 +73,4 @@ use the editor.
 - Generate PWA files in the resolved client environment output before Nitro builds its asset manifest, so Cloudflare deploys include sw.js and its Workbox dependency.
 - Campaign visits use capability-scoped public RPCs, Auth-only signup linking and role-checked aggregate reports to avoid private keys or partner data leaks.
 - Teaching speech uses `phrasePauses` (pauses around language switches and phrases) so Ava explains, not rushes.
+- Workbox precache limit is 5 MiB because the install/lesson chunk bundles the Class 1 voice pack; the 2 MiB default fails the publish build.
