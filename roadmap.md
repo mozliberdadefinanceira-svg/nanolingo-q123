@@ -247,3 +247,4 @@
 - [ ] Misturar direções e frases combinadas na provinha sem ajuda, conservando as falas longas atuais.
 - [ ] Mudar as boas-vindas para “professora” apenas no Tema 1 e gravar as novas falas na Sulafat.
 - [ ] Testar regras e percurso autenticado em telemóvel e computador; outros temas permanecem inalterados.
+- [ ] Bloquear totalmente a voz do navegador no Tema 1; usar somente gravações Sulafat, inclusive nas falas novas.

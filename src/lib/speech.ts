@@ -2,8 +2,9 @@ import { paceFactor } from "./speech-pace";
 import { type Locale } from "./content";
 import { acquireMicrophone } from "./microphone";
 import { recordedClip, recordedSequence, legacySpeechTest, type RecordedClip } from "./audio-catalog";
-/** A missing or broken recording must never leave a word silent: outside tests the device voice is the last resort. */
-const synthAllowed = () => import.meta.env.MODE !== "test" || legacySpeechTest();
+import { voiceScope } from "./voice-audio";
+/** Cumprimentos is recorded-only: never substitute the learner's browser voice for Sulafat. Other lessons keep the safety fallback. */
+const synthAllowed = () => voiceScope() !== "greetings" && (import.meta.env.MODE !== "test" || legacySpeechTest());
 import { pauseRecordedPlayback, playRecordedClip, resumeRecordedPlayback } from "./recorded-player";
 
 
