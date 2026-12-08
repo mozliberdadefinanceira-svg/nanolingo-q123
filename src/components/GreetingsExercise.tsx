@@ -1,3 +1,4 @@
+import { cancelSpeech } from "@/lib/speech";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, Check, Eye, Mic, Volume2, X } from "lucide-react";
 import { useGreetingsAutoMic } from "@/lib/greetings-auto-mic";
@@ -201,14 +202,25 @@ export function GreetingsExercise({
           <Mic className="h-4 w-4" />
           {automatic ? "Microfone automático ligado" : "Ativar microfone automático"}
         </Button>
-        <MicButton
-          autoStart={automatic ? autoRequest : 0}
-          key={`${direction}-${word.id}-${feedback === null}`}
-          lang={direction === "en-pt" ? lang : "en-US"}
-          onResult={answer}
-          compact
-          className="greetings-exercise-mic"
-        />
+        {feedback === null && (
+          <MicButton
+            autoStart={automatic ? autoRequest : 0}
+            key={`${direction}-${word.id}`}
+            lang={direction === "en-pt" ? lang : "en-US"}
+            onResult={answer}
+            compact
+            className="greetings-exercise-mic"
+          />
+        )}
+        {feedback === null && (
+          <button
+            type="button"
+            onClick={() => { cancelSpeech(); advance(true); }}
+            className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+          >
+            Agora não posso falar · continuar
+          </button>
+        )}
       </div>
     </section>
   );

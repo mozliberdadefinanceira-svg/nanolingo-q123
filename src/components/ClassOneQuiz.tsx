@@ -287,13 +287,15 @@ export function ClassOneQuiz({
           <Mic className="h-4 w-4" />
           {automatic ? "Microfone automático ligado" : "Ativar microfone automático"}
         </Button>
-        <MicButton
-          key={`${question.id}-${wasCorrect === null}`}
-          lang={targetLanguage}
-          autoStart={automatic ? autoRequest : 0}
-          onResult={answer}
-          compact
-        />
+        {wasCorrect === null && (
+          <MicButton
+            key={question.id}
+            lang={targetLanguage}
+            autoStart={automatic ? autoRequest : 0}
+            onResult={answer}
+            compact
+          />
+        )}
       </div>
     </section>
   );
