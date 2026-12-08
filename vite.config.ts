@@ -4,6 +4,7 @@
 //     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // Never set ssr.external or resolve.external. Never add compression.
+import { liveVoiceDev } from "./live-vite-plugin";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
 import { pwaOutputIntegration } from "./scripts/pwa-output";
@@ -14,6 +15,7 @@ export default defineConfig({
   },
   vite: {
     plugins: [
+      liveVoiceDev(),
       VitePWA({
         outDir: "dist/client",
         // Use Nitro's actual public output, before its server asset manifest is built.

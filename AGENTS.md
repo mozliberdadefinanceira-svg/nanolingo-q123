@@ -75,3 +75,6 @@ use the editor.
 - Teaching speech uses `phrasePauses` (pauses around language switches and phrases) so Ava explains, not rushes.
 - Workbox precache limit is 5 MiB because the install/lesson chunk bundles the Class 1 voice pack; the 2 MiB default fails the publish build.
 - Class 1 capture is gated by a completed prompt's turn identity (including replay/index); missing or failed audio keeps capture disabled and never reveals the quiz prompt, preventing stale auto-mic requests from skipping listening.
+
+- Class 1 certification uses separate activity/content and completion-rule modules; legacy assessment/exam components preserve other classes, because the new journey is explicitly scoped.
+- Defense sessions use the shared Live relay/hook and server-claimed one-use tickets; private attempt writes and retry/closure checks stay on the server to prevent paid replays or forged AI scores.

@@ -1,3 +1,4 @@
+import { roundPassed, type RoundResult } from "./certification";
 import type { Locale } from "./content";
 import type { Progress, WordStat } from "./progress";
 
@@ -66,6 +67,12 @@ export function mergeProgress(local: Progress, remote: Partial<Progress> | null 
     examsPassed: union(local.examsPassed, remote.examsPassed),
     onboarded: !!(local.onboarded || remote.onboarded),
   };
+  for (const key of ["exerciseResults", "examPhases"] as const) {
+    const records: Record<string, RoundResult> = { ...remote[key] };
+    for (const [id, result] of Object.entries(local[key] ?? {})) if (roundPassed(result)) records[id] = result;
+    out[key] = records;
+  }
+  out.defensesPassed = union(local.defensesPassed, remote.defensesPassed);
   const lists = ["focus", "checkpoints", "dialogs", "guidesSeen"] as const;
   for (const k of lists) { const v = union(local[k], remote[k]); if (v.length) out[k] = v; }
   const highs = ["feverHigh", "matchHigh", "casualHigh"] as const;

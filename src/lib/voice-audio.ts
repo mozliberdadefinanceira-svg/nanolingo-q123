@@ -50,3 +50,6 @@ export function alignDisplayWords(text: string, timings: WordTiming[]): WordTimi
   return {text:token,start:first?.start??timings.at(-1)?.end??0,end:last?.end??first?.end??timings.at(-1)?.end??0};
  });
 }
+
+/** Assessment audio only selects complete English takes from the Class 1 pack. */
+export const classOneEnglishRecorded = (text: string) => !!(SCOPES.greetings.loose.get(normalizedKey([{text,lang:"en-US"}])) || SCOPES.greetings.loose.get(normalizedKey([{text,lang:"en-US-brisk"}])));

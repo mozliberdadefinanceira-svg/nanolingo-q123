@@ -112,6 +112,52 @@ export type Database = {
           },
         ]
       }
+      oral_defense_attempts: {
+        Row: {
+          answers: NonNullable<Json>
+          correct: number
+          created_at: string
+          expires_at: string
+          feedback: string
+          finished_at: string | null
+          id: string
+          level: number
+          started_at: string | null
+          status: string
+          total: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          correct?: number
+          created_at?: string
+          expires_at?: string
+          feedback?: string
+          finished_at?: string | null
+          id?: string
+          level: number
+          started_at?: string | null
+          status?: string
+          total?: number
+          user_id: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          correct?: number
+          created_at?: string
+          expires_at?: string
+          feedback?: string
+          finished_at?: string | null
+          id?: string
+          level?: number
+          started_at?: string | null
+          status?: string
+          total?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       partner_commissions: {
         Row: {
           amount: number
@@ -525,6 +571,17 @@ export type Database = {
         Returns: boolean
       }
       money: { Args: { t: string }; Returns: number }
+      my_defense_results: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          correct: number
+          feedback: string
+          level: number
+          passed: boolean
+          retry_at: string
+          total: number
+        }[]
+      }
       my_paid_plan: { Args: Record<PropertyKey, never>; Returns: string }
       my_partner_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       my_plan: { Args: Record<PropertyKey, never>; Returns: string }
@@ -540,6 +597,7 @@ export type Database = {
         }[]
       }
       partner_wallet: { Args: { _cur: string; _uid: string }; Returns: Json }
+      prepare_oral_defense: { Args: { _level: number }; Returns: string }
       record_admin_cash_withdrawal: {
         Args: { _amount: number; _currency: string; _note: string }
         Returns: undefined

@@ -1,3 +1,4 @@
+import { handleLiveRequest } from "./lib/live-relay.server";
 import { applyRuntimeEnv } from "./lib/runtime-env";
 import "./lib/error-capture";
 
@@ -53,6 +54,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (new URL(request.url).pathname === "/api/live") return handleLiveRequest(request);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

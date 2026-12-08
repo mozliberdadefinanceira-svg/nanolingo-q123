@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { type Locale, type Word, LEVELS, levelWords, ALL_WORDS } from "./content";
+import { roundPassed, type RoundResult } from "./certification";
 import type { RewardCollection } from "./rewards";
 import { accountKey, subscribeAccount } from "./local-account";
 import { startLevelNumber, startTopicId, topicPosition } from "./plans";
@@ -16,6 +17,9 @@ export type Progress = {
   matchHigh?: number;
   focus?: string[];
   checkpoints?: string[];
+  exerciseResults?: Record<string, RoundResult>;
+  examPhases?: Record<string, RoundResult>;
+  defensesPassed?: number[];
   dialogs?: string[];
   spoken?: { day: string; seconds: number };
   onboarded?: boolean;
@@ -114,7 +118,7 @@ export function learnedSentences(p: Progress) {
 /** The chosen class opens immediately; later classes still require the previous exam. */
 export const levelUnlocked = (p: Progress, n: number) => {
   const start = startLevelNumber(p.profile?.level);
-  return n === start || (n > start && p.examsPassed.includes(n - 1));
+  return n === start || (n > start && (n === 2 ? (p.defensesPassed ?? []).includes(1) : p.examsPassed.includes(n - 1)));
 };
 /** Earlier classes are available for lesson consultation, without completing their exams. */
 export const levelAccessible = (p: Progress, n: number) => n <= startLevelNumber(p.profile?.level) || levelUnlocked(p, n);
@@ -129,6 +133,7 @@ export const topicUnlocked = (p: Progress, topicId: string) => {
   if (!levelUnlocked(p, lvl.n)) return false;
   const i = lvl.topics.findIndex((t) => t.id === topicId);
   const previous = lvl.topics[i - 1];
+  if (lvl.n === 1 && i >= Math.ceil(lvl.topics.length / 2) && !checkpointDone(p, lvl.n, "meio")) return false;
   return i === 0 || (!!previous && p.topicsDone.includes(previous.id));
 };
 /** The main button follows the chosen start, not earlier lessons left open for consultation. */
@@ -169,9 +174,15 @@ export const checkpointTopics = (n: number, part: Checkpoint) => {
 };
 export const checkpointUnlocked = (p: Progress, n: number, part: Checkpoint) =>
   levelUnlocked(p, n) && checkpointTopics(n, part).every((t) => p.topicsDone.includes(t.id));
-export const checkpointDone = (p: Progress, n: number, part: Checkpoint) => (p.checkpoints ?? []).includes(`${n}-${part}`);
-export const markCheckpoint = (n: number, part: Checkpoint) =>
-  update((p) => ({ ...p, xp: p.xp + 30, checkpoints: toggleId((p.checkpoints ?? []).filter((c) => c !== `${n}-${part}`), `${n}-${part}`) }));
+export const checkpointDone = (p: Progress, n: number, part: Checkpoint) => { if (n !== 1) return (p.checkpoints ?? []).includes(`${n}-${part}`); const r = p.exerciseResults?.[`${n}-${part}`]; return !!r && roundPassed(r); };
+export const markCheckpoint = (n: number, part: Checkpoint, result: RoundResult) => {
+  if (n !== 1) { update(p => ({...p, xp:p.xp+30, checkpoints:[...new Set([...(p.checkpoints ?? []),`${n}-${part}`])]})); return; }
+  if (!roundPassed(result)) return;
+  update(p => ({ ...p, xp: p.xp + (checkpointDone(p,n,part) ? 0 : 30), exerciseResults: { ...p.exerciseResults, [`${n}-${part}`]: result } }));
+};
+export const examPhaseDone = (p: Progress,n:number,phase:number) => { const r=p.examPhases?.[`${n}-${phase}`];return !!r && roundPassed(r); };
+export const examDone = (p: Progress,n:number) => [1,2,3].every(phase=>examPhaseDone(p,n,phase));
+export const markExamPhase = (n:number,phase:number,result:RoundResult) => { if(roundPassed(result)) update(p=>({...p,examPhases:{...p.examPhases,[`${n}-${phase}`]:result}})); };
 
 export const readProgress = () => read();
 

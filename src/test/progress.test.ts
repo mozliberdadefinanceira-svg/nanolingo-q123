@@ -12,9 +12,9 @@ describe("mastery rules", () => {
   it("answers given with help never count as mastered", () => {
     expect(applyAnswer({ correct: 5, wrong: 0, streak: 1, status: "yellow" }, true, true).status).toBe("yellow");
   });
-  it("level 2 stays locked until the level 1 exam is passed", () => {
+  it("level 2 stays locked until the Class 1 defense is passed", () => {
     expect(levelUnlocked(DEFAULT, 2)).toBe(false);
-    expect(levelUnlocked({ ...DEFAULT, examsPassed: [1] }, 2)).toBe(true);
+    expect(levelUnlocked({ ...DEFAULT, defensesPassed: [1] }, 2)).toBe(true);
   });
   it("each welcome choice positions the main learning button at its chosen lesson", () => {
     const at = (level: string): Progress => ({ ...DEFAULT, profile: { reason: "", dailyMinutes: 10, level } });
@@ -32,9 +32,10 @@ describe("mastery rules", () => {
     expect(p.topicsDone).toEqual([]);
     expect(topicUnlocked(p, "4.2")).toBe(false);
   });
-  it("finishing the chosen free lesson opens the following lesson", () => {
+  it("finishing theme 5 still requires the complete first exercise", () => {
     const p: Progress = { ...DEFAULT, topicsDone: ["1.5"], profile: { reason: "", dailyMinutes: 10, level: "pouco" } };
-    expect(nextLearningTopic(p)?.id).toBe("1.6");
+    expect(nextLearningTopic(p)).toBeUndefined();
+    expect(nextLearningTopic({...p,exerciseResults:{"1-meio":{correct:17,total:20,answered:20}}})?.id).toBe("1.6");
   });
   it("voice matching ignores accents and case", () => {
     expect(isMatch(["ate amanha"], ["Até amanhã"])).toBe(true);

@@ -8,7 +8,7 @@ import { ChevronDown, Flame, Lock, Play, RotateCcw, Trophy, Volume2, X } from "l
 import { Shell, Dot } from "@/components/Shell";
 import { WordVisual } from "@/components/WordVisual";
 import { LEVELS, levelWords, ptOf, gradeName, topicLabel } from "@/lib/content";
-import { useProgress, update, readProgress, spokenToday, levelUnlocked, levelAccessible, topicUnlocked, nextLearningTopic, levelMastery, statusOf, checkpointTopics, checkpointUnlocked, checkpointDone, type Checkpoint } from "@/lib/progress";
+import { useProgress, update, readProgress, spokenToday, levelUnlocked, levelAccessible, topicUnlocked, nextLearningTopic, levelMastery, statusOf, checkpointTopics, checkpointUnlocked, checkpointDone, examDone, type Checkpoint } from "@/lib/progress";
 import { startLevelNumber } from "@/lib/plans";
 import { dailyLearningWords } from "@/lib/progress";
 import { grantedLesson } from "@/lib/student-controls";
@@ -70,7 +70,9 @@ function Home() {
   }, []);
   const current = nextLearningTopic(p);
   const startLevel = startLevelNumber(p.profile?.level);
-  const nextExam = LEVELS.find((l) => l.n >= startLevel && levelUnlocked(p, l.n) && !p.examsPassed.includes(l.n))?.n;
+  const nextExam = LEVELS.find((l) => l.n >= startLevel && levelUnlocked(p, l.n) && (l.n===1?!(p.defensesPassed??[]).includes(1):!p.examsPassed.includes(l.n)))?.n;
+  const pendingExercise = LEVELS.filter(l=>l.n===1&&levelUnlocked(p,l.n)).flatMap(l=>(["meio","final"] as Checkpoint[]).map(part=>({n:l.n,part}))).find(x=>checkpointUnlocked(p,x.n,x.part)&&!checkpointDone(p,x.n,x.part));
+  const pendingDefense = nextExam === 1 && examDone(p,1) && !(p.defensesPassed??[]).includes(1);
   const activeLevel = current ? LEVELS.find((l) => l.topics.some((t) => t.id === current.id))?.n : nextExam;
   const firstLesson = p.topicsDone.length === 0 && Object.keys(p.words).length === 0;
   const review = Object.entries(p.words).filter(([, s]) => s.status === "red").length;
@@ -112,13 +114,13 @@ function Home() {
       <section className="mb-5 border-y-2 border-primary/30 py-4">
         <p className="text-sm font-bold text-primary">{firstLesson ? "Comece por aqui" : `Classe ${activeLevel ?? 10} · O teu próximo passo`}</p>
         <h2 className="mt-1 font-display text-2xl font-bold leading-tight">
-          {current ? `${current.emoji} ${topicLabel(current)}` : finished ? "Trilha concluída!" : "Hora do exame!"}
+          {pendingExercise ? `Exercício ${pendingExercise.part === "meio" ? 1 : 2}` : pendingDefense ? "Hora da defesa!" : current ? `${current.emoji} ${topicLabel(current)}` : finished ? "Trilha concluída!" : "Hora do exame!"}
         </h2>
         <p className="mt-1 text-sm opacity-90">
           {current ? `${current.words.length} expressões + objetos pessoais · ~5 min` : finished ? "Já tens as ferramentas para continuar a praticar com o mundo real." : "Mostra o que aprendeste e abre a próxima etapa."}
           {review > 0 && ` · ${review} para rever`}
         </p>
-        {current ? (
+        {pendingExercise ? <Link to="/avaliacao/$level/$part" params={{level:String(pendingExercise.n),part:pendingExercise.part}} className="mt-4 block font-bold text-primary">Começar exercício →</Link> : pendingDefense ? <Link to="/defesa/$level" params={{level:"1"}} className="mt-4 block font-bold text-primary">Começar defesa →</Link> : current ? (
           <StartLessonButton id={current.id} className="mt-4 h-auto w-full whitespace-normal rounded-3xl py-6 font-display text-xl font-extrabold shadow-lg ring-4 ring-primary/25 animate-pulse motion-reduce:animate-none [animation-duration:2.5s] active:scale-95">
             <Play className="size-7! fill-current" /> {firstLesson ? "Começar minha 1ª lição" : "Continuar a próxima lição"}
           </StartLessonButton>
@@ -185,7 +187,7 @@ function Home() {
             <div className="border-t border-border px-3 pb-3 pt-3">
               <p className="mb-3 px-1 text-sm text-muted-foreground">{l.goal}</p>
               <Link to="/resumo/$level" params={{ level: String(l.n) }} className="mb-4 ml-1 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-sm font-bold text-secondary-foreground">📖 Resumo da {gradeName(l.n, p.locale)}</Link>
-              {!open && <p className="mb-3 rounded-2xl bg-muted px-3 py-2 text-xs font-semibold text-muted-foreground">Passa no exame da {gradeName(l.n - 1, p.locale)} para praticar estes temas.</p>}
+              {!open && <p className="mb-3 rounded-2xl bg-muted px-3 py-2 text-xs font-semibold text-muted-foreground">{l.n===2?"Passa na defesa da":"Passa no exame da"} {gradeName(l.n - 1, p.locale)} para praticar estes temas.</p>}
               <div className="space-y-2">
                 {l.topics.map((t) => {
                   const tOpen = !!access?.isAdmin || topicUnlocked(p, t.id) || grantedLesson(access, t.id);
@@ -208,11 +210,12 @@ function Home() {
                 })}
                 {levelUnlocked(p, l.n) || access?.isAdmin ? (
                   <Link to="/exame/$level" params={{ level: String(l.n) }} className={`flex items-center gap-3 rounded-2xl border-2 border-dashed p-4 font-bold ${p.examsPassed.includes(l.n) ? "border-success text-success" : "border-primary text-primary"}`}>
-                    <Trophy className="h-5 w-5" /> {p.examsPassed.includes(l.n) ? "Exame aprovado ✓" : `Exame da ${gradeName(l.n, p.locale)} · 12 perguntas`}
+                    <Trophy className="h-5 w-5" /> {p.examsPassed.includes(l.n) ? "Exame aprovado ✓" : `Exame da ${gradeName(l.n, p.locale)} · ${l.n===1?"3 fases":"12 perguntas"}`}
                   </Link>
                 ) : (
                   <div className="flex items-center gap-3 p-3 text-sm font-semibold text-muted-foreground"><Trophy className="h-5 w-5" /> Exame de desbloqueio no fim da {gradeName(l.n, p.locale)}</div>
                 )}
+                {l.n===1&&examDone(p,1)&&((p.defensesPassed??[]).includes(1)?<p className="py-4 text-center font-bold text-success">Defesa aprovada ✓ · Encerrada</p>:<Link to="/defesa/$level" params={{level:"1"}} className="block py-4 text-center font-bold text-primary">Defesa por voz · 90%</Link>)}
               </div>
             </div>
           </details>
@@ -256,7 +259,7 @@ function CheckpointTile({ n, part }: { n: number; part: Checkpoint }) {
   const { data: access } = useLessonAccess();
   const open = checkpointUnlocked(p, n, part) || !!access?.isAdmin;
   const done = checkpointDone(p, n, part);
-  const title = part === "meio" ? "Avaliação intermédia" : "Avaliação final da classe";
+  const title = n===1 ? (part === "meio" ? "Exercício 1" : "Exercício 2") : part === "meio" ? "Avaliação intermédia" : "Avaliação final da classe";
   const sub = done ? "Feita ✓ · podes repetir quando quiseres" : open ? (part === "meio" ? "Prática com tudo até aqui" : "Consolida a classe antes do exame") : "Abre quando concluíres os temas acima";
   const inner = (
     <div className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${done ? "border-success/50 bg-success/5" : open ? "border-accent/60 bg-accent/10" : "border-transparent bg-muted/60"}`}>

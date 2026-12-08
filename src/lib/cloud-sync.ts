@@ -47,6 +47,9 @@ export async function startCloudSync(userId: string) {
   const { data } = await supabase.from("user_progress").select("data").eq("user_id", userId).maybeSingle();
   if (current !== userId || localAccountId() !== userId) return;
   if (data?.data && typeof data.data === "object") replaceProgress(mergeProgress(readProgress(), data.data as Partial<Progress>));
+  const { data: defenses } = await supabase.rpc("my_defense_results");
+  if (current !== userId || localAccountId() !== userId) return;
+  if (defenses) replaceProgress({ ...readProgress(), defensesPassed: defenses.filter(r => r.passed).map(r => r.level) });
   await flush();
 }
 
@@ -77,4 +80,10 @@ export async function signedInUserId(): Promise<string | null> {
   const id = u.user?.id ?? (error && /fetch|network/i.test(error.message) ? data.session.user.id : null);
   activateLocalAccount(id);
   return id;
+}
+
+/** Save the complete local exam before requesting a server-owned defense ticket. */
+export async function saveCurrentProgress() {
+ const id=localAccountId();
+ if(!id || !navigator.onLine || !(await push(id,readProgress()))) throw new Error("Liga a internet para guardar o exame antes da defesa.");
 }

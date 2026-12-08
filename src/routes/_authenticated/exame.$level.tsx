@@ -1,118 +1,144 @@
-import { useLessonAccess } from "@/lib/lesson-access-query";
+import { LegacyExam } from "@/components/LegacyExam";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { X, Timer } from "lucide-react";
 import { Shell } from "@/components/Shell";
-import { Session, drillSteps, step, type Step } from "@/components/Session";
-import { LEVELS, levelWords, shuffle, T, gradeName } from "@/lib/content";
-import { update, useProgress, levelUnlocked, statusOf, PASS_RATE, checkpointDone } from "@/lib/progress";
-import { focusWords, injectFocus, resolveWord } from "@/lib/focus";
-import type { Word } from "@/lib/content";
-import { WhatsAppShare } from "@/components/WhatsAppShare";
-
+import { Button } from "@/components/ui/button";
+import { AssessmentRound } from "@/components/AssessmentRound";
+import { examActivities } from "@/lib/assessment-content";
+import { LEVELS } from "@/lib/content";
+import {
+  checkpointDone,
+  examPhaseDone,
+  examDone,
+  markExamPhase,
+  levelUnlocked,
+  useProgress,
+} from "@/lib/progress";
+import { roundPassed, type RoundResult } from "@/lib/certification";
+import { useLessonAccess } from "@/lib/lesson-access-query";
+import { Celebrate } from "@/components/Celebrate";
 export const Route = createFileRoute("/_authenticated/exame/$level")({
-  head: ({ params }) => ({ meta: [
-    { title: `Exame da etapa ${params.level} — NanoLingo` },
-    { name: "description", content: "Exame final contra o cronómetro, sem ajuda, para abrir o próxima etapa." },
-    { property: "og:title", content: `Exame da etapa ${params.level} — NanoLingo` },
-    { property: "og:description", content: "Exame final por voz contra o cronómetro." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ]}),
-  component: Exam,
+  head: ({ params }) => {
+    const title = `Exame em três fases · Classe ${params.level} — NanoLingo`;
+    return {
+      meta: [
+        { title },
+        {
+          name: "description",
+          content: "Montagem e fala, compreensão oral e conversa: três fases sem IA.",
+        },
+        { property: "og:title", content: title },
+        {
+          property: "og:description",
+          content: "Exame por voz com três fases e aprovação mínima de 85% em cada uma.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
+  component: ExamEntry,
 });
-
-type Phase = "intro" | "cleanup" | "exam" | "passed" | "failed" | "recovery";
-
 function Exam() {
-  const n = Number(Route.useParams().level);
-  const p = useProgress();
-  const admin = !!useLessonAccess().data?.isAdmin;
-  const words = levelWords(n);
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [steps, setSteps] = useState<Step[]>([]);
-  const [errors, setErrors] = useState<string[]>([]);
-  const [score, setScore] = useState(0);
-  const allTopicsDone = LEVELS.find((l) => l.n === n)?.topics.every((t) => p.topicsDone.includes(t.id));
-  const weak = words.filter((w) => statusOf(p, w.id) !== "green");
-
-  const startExam = () => {
-    // Cumulative: mostly this class, plus earlier classes and pinned difficult words.
-    const earlier = LEVELS.filter((l) => l.n < n).flatMap((l) => levelWords(l.n));
-    const base = [...shuffle(words).slice(0, earlier.length ? 9 : 12), ...shuffle(earlier).slice(0, 3)];
-    setSteps(shuffle(injectFocus(base, focusWords(p), 3)).map((w) => step(Math.random() > 0.5 ? "listen" : "inverted", w)));
-    setPhase("exam");
-  };
-
-  if ((!levelUnlocked(p, n) && !admin) || !words.length) return <Shell><p>Exame indisponível.</p><Link to="/" className="text-primary underline">Voltar</Link></Shell>;
-
+  const n = Number(Route.useParams().level),
+    p = useProgress(),
+    admin = !!useLessonAccess().data?.isAdmin;
+  const [phase, setPhase] = useState<1 | 2 | 3 | null>(null),
+    [result, setResult] = useState<RoundResult | null>(null),
+    [run, setRun] = useState(0);
+  const allDone = LEVELS.find((l) => l.n === n)?.topics.every((t) => p.topicsDone.includes(t.id));
+  const [activities, setActivities] = useState(() => examActivities(n, 1, p.locale));
+  if (!LEVELS.some((l) => l.n === n) || (!levelUnlocked(p, n) && !admin))
+    return (
+      <Shell>
+        <p>Exame indisponível.</p>
+        <Link to="/">Voltar</Link>
+      </Shell>
+    );
+  const labels = ["Montar e completar", "Ouvir e responder", "Tradução e conversa"];
   return (
     <Shell nav={false}>
-      <div className="mb-4 flex items-center gap-3">
-        <Link to="/" aria-label="Sair"><X /></Link>
-        <h1 className="font-display text-lg font-bold">Exame · {gradeName(n, p.locale)}</h1>
-      </div>
-
-      {phase === "intro" && (
-        <Center emoji="🏆" title="Exame final">
-          {!allTopicsDone || !checkpointDone(p, n, "final") ? <p>Conclui os temas e a avaliação final da {gradeName(n, p.locale)} primeiro.</p> : weak.length ? (
-            <>
-              <p>Antes do exame, uma limpeza rápida: {weak.length} expressão(ões) ainda não estão 🟢 dominadas.</p>
-              <Btn onClick={() => { setSteps(drillSteps(weak)); setPhase("cleanup"); }}>Começar limpeza</Btn>
-            </>
+      <header className="mb-5 flex items-center justify-between">
+        <h1 className="font-display text-xl font-bold">
+          Exame · Classe {n}
+          {phase ? ` · Fase ${phase}` : ""}
+        </h1>
+        <Link to="/">Sair</Link>
+      </header>
+      {phase && !result ? (
+        <AssessmentRound
+          key={`${phase}-${run}`}
+          activities={activities}
+          locale={p.locale}
+          exam
+          onFinish={(r) => {
+            markExamPhase(n, phase, r);
+            setResult(r);
+          }}
+        />
+      ) : result ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+          {roundPassed(result) && <Celebrate title="Aprovado!" stats={[]} />}
+          <h2 className="font-display text-3xl font-bold">
+            {roundPassed(result) ? "Fase aprovada" : "Tenta esta fase novamente"}
+          </h2>
+          <p>
+            {result.correct}/{result.total} · {Math.round((result.correct / result.total) * 100)}%
+          </p>
+          <Button
+            onClick={() => {
+              setResult(null);
+              setPhase(null);
+              setRun((v) => v + 1);
+            }}
+          >
+            Continuar
+          </Button>
+        </div>
+      ) : (
+        <div className="flex flex-1 flex-col justify-center gap-5">
+          {!admin && (!allDone || !checkpointDone(p, n, "final")) ? (
+            <p>Conclui todos os temas e aprova o Exercício 2 primeiro.</p>
           ) : (
             <>
-              <p className="flex items-center justify-center gap-1"><Timer className="h-4 w-4" />12 segundos por pergunta, sem ajuda. Precisas de {PASS_RATE * 100}%.</p>
-              <Link to="/resumo/$level" params={{ level: String(n) }} className="text-sm font-semibold text-primary">📖 Rever o resumo antes</Link>
-              <Btn onClick={startExam}>Começar exame</Btn>
+              {labels.map((label, i) => {
+                const f = (i + 1) as 1 | 2 | 3,
+                  done = examPhaseDone(p, n, f),
+                  open = f === 1 || examPhaseDone(p, n, f - 1);
+                return (
+                  <Button
+                    key={f}
+                    variant={done ? "secondary" : "outline"}
+                    className="h-auto justify-between whitespace-normal py-5"
+                    disabled={!open}
+                    onClick={() => {
+                      setActivities(examActivities(n, f, p.locale));
+                      setPhase(f);
+                    }}
+                  >
+                    Fase {f} · {label}
+                    <span>{done ? "✓" : open ? "85%" : "Bloqueada"}</span>
+                  </Button>
+                );
+              })}
+              {examDone(p, n) && !(p.defensesPassed ?? []).includes(n) && (
+                <Link
+                  to="/defesa/$level"
+                  params={{ level: String(n) }}
+                  className="text-center font-bold text-primary"
+                >
+                  Ir à defesa por voz →
+                </Link>
+              )}
             </>
           )}
-        </Center>
-      )}
-
-      {(phase === "cleanup" || phase === "recovery") && (
-        <Session key={phase + steps[0]?.key} initial={steps} onFinish={() => setPhase("intro")} />
-      )}
-
-      {phase === "exam" && (
-        <Session key={"exam" + steps[0]?.key} initial={steps} allowHelp={false} requeue={false} timer={12} onFinish={(r) => {
-          const pct = r.correct / r.total;
-          setScore(pct); setErrors(r.wrongIds);
-          if (pct >= PASS_RATE) {
-            update((q) => ({ ...q, xp: q.xp + 100, examsPassed: q.examsPassed.includes(n) ? q.examsPassed : [...q.examsPassed, n] }));
-            setPhase("passed");
-          } else setPhase("failed");
-        }} />
-      )}
-
-      {phase === "passed" && (
-        <Center emoji="🥳" title="Aprovado!">
-          <p>{Math.round(score * 100)}% de acerto. {n < LEVELS.length ? `A ${gradeName(n + 1, p.locale)} está aberta.` : "Completaste a trilha: agora é praticar com o mundo real!"} +100 XP</p>
-          <Link to="/" className="w-full max-w-sm rounded-2xl bg-primary py-4 font-bold text-primary-foreground">Ver próxima etapa</Link>
-          <WhatsAppShare achievement={`Passei no exame da ${gradeName(n, p.locale)}`} />
-        </Center>
-      )}
-
-      {phase === "failed" && (
-        <Center emoji="💪" title={`${T[p.locale].fail} — e está tudo bem!`}>
-          <p>Fizeste {Math.round(score * 100)}%. Cada erro é um passo. Vamos treinar só estas e tentar de novo:</p>
-          <p className="font-semibold">{errors.map((id) => resolveWord(id)?.en ?? id).join(" · ")}</p>
-          <Btn onClick={() => { setSteps(drillSteps(errors.map(resolveWord).filter((w): w is Word => !!w))); setPhase("recovery"); }}>Treino de recuperação</Btn>
-        </Center>
+        </div>
       )}
     </Shell>
   );
 }
 
-function Center({ emoji, title, children }: { emoji: string; title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-      <div className="text-7xl">{emoji}</div>
-      <h2 className="font-display text-3xl font-bold">{title}</h2>
-      <div className="flex w-full flex-col items-center gap-4 text-muted-foreground">{children}</div>
-    </div>
-  );
-}
-function Btn(props: { onClick: () => void; children: React.ReactNode }) {
-  return <button onClick={props.onClick} className="w-full max-w-sm rounded-2xl bg-primary py-4 font-bold text-primary-foreground">{props.children}</button>;
+function ExamEntry() {
+  const { level } = Route.useParams();
+  return Number(level) === 1 ? <Exam /> : <LegacyExam level={level} />;
 }

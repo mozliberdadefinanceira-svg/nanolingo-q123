@@ -57,6 +57,20 @@
       "when": 1796660996288,
       "tag": "0007_verify_import",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796736303272,
+      "tag": "0008_oral_defense_attempts",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796736802486,
+      "tag": "0009_defense_retry_two_hours",
+      "breakpoints": true
     }
   ]
 }

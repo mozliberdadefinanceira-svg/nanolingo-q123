@@ -1,5 +1,15 @@
 # NanoLingo — expansão da trilha
 
+## Exercícios, exame e defesa oral — somente Classe 1 (sem publicar)
+- [x] Confirmar âmbito: somente Classe 1; Classes 2–10 mantêm avaliações e exames atuais.
+- [x] Substituir avaliações por exercícios mistos e exigir conclusão + 85% para desbloquear.
+- [x] Criar três fases de exame local, sem pronúncia e com limites de repetição.
+- [x] Implementar defesa IA por voz, avaliação de conteúdo, 90% e espera de 2h protegida.
+- [x] Alterar espera após reprovação para duas horas e recomendar revisão dos temas/exercícios.
+- [x] Encerrar definitivamente a defesa aprovada para impedir novas chamadas pagas; exercícios e exame continuam repetíveis.
+- [x] Testar regras, exercícios 1/2 e três fases completas autenticadas com fala simulada e áudio real; preservar as aulas Sulafat.
+- [ ] Validar conversa audível da defesa, prazos e personagens de ponta a ponta: ligação de voz no ambiente de teste não chegou a criar uma sessão; requer chamada real na pré-visualização, sem publicar.
+
 ## Correção da sequência de voz da Classe 1
 - [x] Gravar em Sulafat a instrução completa “Escuta e repete depois de mim. O microfone abre automaticamente.” e completar 38 textos portugueses ausentes (59 chaves em pt-PT/pt-BR); todos transcritos e validados, com correções nas falas incompletas ou trocadas.
 - [x] Exigir áudio concluído antes da captura na prática, exercício e provinha; falhas permitem repetir áudio, nunca abrir microfone silencioso.

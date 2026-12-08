@@ -30,6 +30,7 @@ import { Route as AuthenticatedAdministracaoOrigensRouteImport } from './routes/
 import { Route as AuthenticatedAdministracaoPagamentosRouteImport } from './routes/_authenticated/administracao_.pagamentos'
 import { Route as AuthenticatedAdministracaoParceirosRouteImport } from './routes/_authenticated/administracao_.parceiros'
 import { Route as AuthenticatedAdministracaoSolicitacoesRouteImport } from './routes/_authenticated/administracao_.solicitacoes'
+import { Route as AuthenticatedDefesaLevelRouteImport } from './routes/_authenticated/defesa.$level'
 import { Route as AuthenticatedDialogoIdRouteImport } from './routes/_authenticated/dialogo.$id'
 import { Route as AuthenticatedExameLevelRouteImport } from './routes/_authenticated/exame.$level'
 import { Route as AuthenticatedLicaoIdRouteImport } from './routes/_authenticated/licao.$id'
@@ -146,6 +147,12 @@ const AuthenticatedAdministracaoSolicitacoesRoute =
     path: '/administracao/solicitacoes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDefesaLevelRoute =
+  AuthenticatedDefesaLevelRouteImport.update({
+    id: '/defesa/$level',
+    path: '/defesa/$level',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDialogoIdRoute = AuthenticatedDialogoIdRouteImport.update({
   id: '/dialogo/$id',
   path: '/dialogo/$id',
@@ -195,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/administracao/pagamentos': typeof AuthenticatedAdministracaoPagamentosRoute
   '/administracao/parceiros': typeof AuthenticatedAdministracaoParceirosRoute
   '/administracao/solicitacoes': typeof AuthenticatedAdministracaoSolicitacoesRoute
+  '/defesa/$level': typeof AuthenticatedDefesaLevelRoute
   '/dialogo/$id': typeof AuthenticatedDialogoIdRoute
   '/exame/$level': typeof AuthenticatedExameLevelRoute
   '/licao/$id': typeof AuthenticatedLicaoIdRoute
@@ -222,6 +230,7 @@ export interface FileRoutesByTo {
   '/administracao/pagamentos': typeof AuthenticatedAdministracaoPagamentosRoute
   '/administracao/parceiros': typeof AuthenticatedAdministracaoParceirosRoute
   '/administracao/solicitacoes': typeof AuthenticatedAdministracaoSolicitacoesRoute
+  '/defesa/$level': typeof AuthenticatedDefesaLevelRoute
   '/dialogo/$id': typeof AuthenticatedDialogoIdRoute
   '/exame/$level': typeof AuthenticatedExameLevelRoute
   '/licao/$id': typeof AuthenticatedLicaoIdRoute
@@ -251,6 +260,7 @@ export interface FileRoutesById {
   '/_authenticated/administracao_/pagamentos': typeof AuthenticatedAdministracaoPagamentosRoute
   '/_authenticated/administracao_/parceiros': typeof AuthenticatedAdministracaoParceirosRoute
   '/_authenticated/administracao_/solicitacoes': typeof AuthenticatedAdministracaoSolicitacoesRoute
+  '/_authenticated/defesa/$level': typeof AuthenticatedDefesaLevelRoute
   '/_authenticated/dialogo/$id': typeof AuthenticatedDialogoIdRoute
   '/_authenticated/exame/$level': typeof AuthenticatedExameLevelRoute
   '/_authenticated/licao/$id': typeof AuthenticatedLicaoIdRoute
@@ -280,6 +290,7 @@ export interface FileRouteTypes {
     | '/administracao/pagamentos'
     | '/administracao/parceiros'
     | '/administracao/solicitacoes'
+    | '/defesa/$level'
     | '/dialogo/$id'
     | '/exame/$level'
     | '/licao/$id'
@@ -307,6 +318,7 @@ export interface FileRouteTypes {
     | '/administracao/pagamentos'
     | '/administracao/parceiros'
     | '/administracao/solicitacoes'
+    | '/defesa/$level'
     | '/dialogo/$id'
     | '/exame/$level'
     | '/licao/$id'
@@ -335,6 +347,7 @@ export interface FileRouteTypes {
     | '/_authenticated/administracao_/pagamentos'
     | '/_authenticated/administracao_/parceiros'
     | '/_authenticated/administracao_/solicitacoes'
+    | '/_authenticated/defesa/$level'
     | '/_authenticated/dialogo/$id'
     | '/_authenticated/exame/$level'
     | '/_authenticated/licao/$id'
@@ -498,6 +511,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdministracaoSolicitacoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/defesa/$level': {
+      id: '/_authenticated/defesa/$level'
+      path: '/defesa/$level'
+      fullPath: '/defesa/$level'
+      preLoaderRoute: typeof AuthenticatedDefesaLevelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dialogo/$id': {
       id: '/_authenticated/dialogo/$id'
       path: '/dialogo/$id'
@@ -554,6 +574,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdministracaoPagamentosRoute: typeof AuthenticatedAdministracaoPagamentosRoute
   AuthenticatedAdministracaoParceirosRoute: typeof AuthenticatedAdministracaoParceirosRoute
   AuthenticatedAdministracaoSolicitacoesRoute: typeof AuthenticatedAdministracaoSolicitacoesRoute
+  AuthenticatedDefesaLevelRoute: typeof AuthenticatedDefesaLevelRoute
   AuthenticatedDialogoIdRoute: typeof AuthenticatedDialogoIdRoute
   AuthenticatedExameLevelRoute: typeof AuthenticatedExameLevelRoute
   AuthenticatedLicaoIdRoute: typeof AuthenticatedLicaoIdRoute
@@ -583,6 +604,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedAdministracaoParceirosRoute,
   AuthenticatedAdministracaoSolicitacoesRoute:
     AuthenticatedAdministracaoSolicitacoesRoute,
+  AuthenticatedDefesaLevelRoute: AuthenticatedDefesaLevelRoute,
   AuthenticatedDialogoIdRoute: AuthenticatedDialogoIdRoute,
   AuthenticatedExameLevelRoute: AuthenticatedExameLevelRoute,
   AuthenticatedLicaoIdRoute: AuthenticatedLicaoIdRoute,
