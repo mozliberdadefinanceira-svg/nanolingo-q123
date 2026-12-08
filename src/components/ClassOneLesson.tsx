@@ -31,7 +31,7 @@ import { ptOf, type Locale, type Topic, type Word } from "@/lib/content";
 import { recordAnswer, update, useProgress } from "@/lib/progress";
 import { pronunciationGuide } from "@/lib/pronunciation";
 import { enAnswers } from "@/lib/content";
-import { pauseSpeech, resumeSpeech, speak, speakSequence, speechLang, type SpokenPart } from "@/lib/speech";
+import { cancelSpeech, pauseSpeech, resumeSpeech, speak, speakSequence, speechLang, type SpokenPart } from "@/lib/speech";
 import { unlockHandsFree } from "@/lib/handsfree";
 
 export type ClassOneLessonResult = {
@@ -246,29 +246,30 @@ export function ClassOneLesson({
           { text: shortReview?.after ?? word.note ?? `Repara: ${word.en} significa ${ptOf(word, locale)}.`, lang },
           { text: word.en, lang: "en-US", natural: greetings },
         ];
+    const settle = () => {
+      setPracticeFeedback(null);
+      setHeard(null);
+      setAutoRequest(0);
+      if (!ok) {
+        setReplay((value) => value + 1);
+        return;
+      }
+      if (practiceIndex + 1 < practiceWords.length) setPracticeIndex((value) => value + 1);
+      else setPhase(greetings ? "exercise" : "quizIntro");
+    };
+    // Missing or failed feedback audio must never trap the learner on the same word.
     feedbackTimer.current = setTimeout(() => {
-      speakSequence(parts, {
-        onEnd: () => {
-          if (!ok) {
-            setPracticeFeedback(null);
-            setHeard(null);
-            setReplay((value) => value + 1);
-            setAutoRequest(0);
-            return;
-          }
-          setPracticeFeedback(null);
-          setHeard(null);
-          setAutoRequest(0);
-          if (practiceIndex + 1 < practiceWords.length) setPracticeIndex((value) => value + 1);
-          else setPhase(greetings ? "exercise" : "quizIntro");
-        },
-        onError: () => {
-          setPracticeFeedback(null);
-          setHeard(null);
-          setReplay((value) => value + 1);
-        },
-      });
+      speakSequence(parts, { onEnd: settle, onError: settle });
     }, 0);
+  };
+  const skipPractice = () => {
+    if (!word || practiceFeedback !== null) return;
+    cancelSpeech();
+    setPracticeFeedback(null);
+    setHeard(null);
+    setAutoRequest(0);
+    if (practiceIndex + 1 < practiceWords.length) setPracticeIndex((value) => value + 1);
+    else setPhase(greetings ? "exercise" : "quizIntro");
   };
 
   const finishQuiz = (result: ClassOneQuizResult) => {
@@ -474,14 +475,25 @@ export function ClassOneLesson({
               <Mic className="h-4 w-4" />
               {automatic ? "Microfone automático ligado" : "Ativar microfone automático"}
             </Button>
-            <MicButton
-              key={`${word.id}-${practiceFeedback === null}`}
-              lang="en-US"
-              autoStart={automatic ? autoRequest : 0}
-              onResult={answerPractice}
-              compact={greetings}
-              className={greetings ? "greetings-practice-mic" : ""}
-            />
+            {practiceFeedback === null && (
+              <MicButton
+                key={`${word.id}-${practiceIndex}`}
+                lang="en-US"
+                autoStart={automatic ? autoRequest : 0}
+                onResult={answerPractice}
+                compact={greetings}
+                className={greetings ? "greetings-practice-mic" : ""}
+              />
+            )}
+            {practiceFeedback === null && (
+              <button
+                type="button"
+                onClick={skipPractice}
+                className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+              >
+                Agora não posso falar · continuar
+              </button>
+            )}
           </div>
         </div>
       ) : phase === "exercise" && greetings ? (
