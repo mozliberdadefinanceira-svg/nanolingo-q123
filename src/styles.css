@@ -635,5 +635,21 @@ body { font-family: var(--font-sans); }
   .greetings-practice-card h2 { font-size: 25px; }
   .greetings-exercise-card { padding-block: .45rem; }
   .greetings-exercise-card h2 { font-size: 24px; }
-  .greetings-lesson .mic-language-cue { display: none; }
 }
+
+/* Cumprimentos: a normal-size mic with its language flag always visible, filling the space below the cards. */
+.greetings-practice-card, .greetings-exercise-card { flex: 1 1 auto; max-height: none; justify-content: center; }
+.greetings-lesson .mic-language-cue { display: flex; animation: none; padding: 4px 12px; }
+.greetings-lesson .mic-language-cue > span:first-child { font-size: 30px; }
+.greetings-lesson .mic-language-cue > span:nth-child(2) { font-size: 12px; }
+.greetings-lesson .greetings-practice-mic > button[aria-label="Falar"],
+.greetings-lesson .greetings-exercise-mic button[aria-label="Falar"],
+.greetings-lesson [data-class-one-quiz] button[aria-label="Falar"] { width: 76px; height: 76px; }
+.greetings-lesson .greetings-practice-mic > button[aria-label="Falar"] svg,
+.greetings-lesson .greetings-exercise-mic button[aria-label="Falar"] svg,
+.greetings-lesson [data-class-one-quiz] button[aria-label="Falar"] svg { width: 34px; height: 34px; }
+.greetings-practice-mic-zone, .greetings-exercise-mic-zone { padding-bottom: 6px; }
+.class-one-audio-prompt { display: flex; align-items: center; gap: 10px; padding: 14px 22px; border: 2px solid var(--primary); border-radius: 999px; background: color-mix(in oklab, var(--primary) 8%, var(--card)); color: var(--primary); }
+.class-one-audio-prompt span { font-size: 40px; line-height: 1; }
+.class-one-audio-prompt svg { width: 38px; height: 38px; }
+.class-one-translation-prompt small { color: var(--muted-foreground); font-size: 12px; font-weight: 700; }

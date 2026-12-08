@@ -10,6 +10,7 @@ import {
   GREETINGS_EXERCISE_PT_EN,
   greetingsRetryQueue,
 } from "@/lib/greetings-lesson";
+import { voiceClip } from "@/lib/voice-audio";
 import { pronunciationGuide } from "@/lib/pronunciation";
 import { matchKind, speakSequence, speechLang, type SpokenPart } from "@/lib/speech";
 
@@ -47,11 +48,17 @@ export function GreetingsExercise({
       ...(needsIntroduction
         ? [{ text: direction === "en-pt" ? GREETINGS_EXERCISE_EN_PT : GREETINGS_EXERCISE_PT_EN, lang }]
         : []),
-      ...(direction === "en-pt" ? [{ text: word.en, lang: "en-US", natural: true }] : []),
+      ...(direction === "en-pt"
+        ? [{ text: word.en, lang: "en-US", natural: true, brisk: true }]
+        // Spoken in Portuguese only once its Sulafat recording exists (the lesson never uses another voice).
+        : voiceClip([{ text: ptOf(word, locale), lang }]) ? [{ text: ptOf(word, locale), lang }] : []),
     ];
-    introduced.current.add(direction);
     if (!parts.length) return;
-    const stop = speakSequence(parts, { onError: () => setAudioProblem(true) });
+    // Mark the instructions as heard only once they actually finish (a remount/StrictMode rerun must not skip them).
+    const stop = speakSequence(parts, {
+      onEnd: () => introduced.current.add(direction),
+      onError: () => { introduced.current.add(direction); setAudioProblem(true); },
+    });
     stopAudio.current = stop;
     return () => stop();
   }, [direction, index, word?.id, feedback, replay, lang]);
@@ -97,6 +104,7 @@ export function GreetingsExercise({
 
   const answer = (alternatives: string[]) => {
     if (!alternatives.length || feedback !== null) return;
+    introduced.current.add(direction);
     const ok = direction === "en-pt"
       ? matchKind(alternatives, ptAnswers(word)) !== "wrong"
       : classOnePracticeMatches(alternatives, word.en, enAnswers(word).slice(1));
@@ -114,7 +122,7 @@ export function GreetingsExercise({
   const help = () => {
     setRevealed(true);
     stopAudio.current?.();
-    stopAudio.current = speakSequence([{ text: word.en, lang: "en-US", natural: true }], {
+    stopAudio.current = speakSequence([{ text: word.en, lang: "en-US", natural: true, brisk: true }], {
       onError: () => setAudioProblem(true),
     });
   };
@@ -136,7 +144,7 @@ export function GreetingsExercise({
       <p className="greetings-exercise-count">Expressão {Math.min(index + 1, queue.length)} de {queue.length}</p>
 
       <div className="greetings-exercise-card">
-        <p>{direction === "en-pt" ? "Ouve e diz o significado em português" : "Diz esta expressão em inglês"}</p>
+        <p>{direction === "en-pt" ? "Ouve e diz o significado em português" : "Ouve e diz esta expressão em inglês"}</p>
         <h2>{direction === "en-pt" ? word.en : ptOf(word, locale)}</h2>
         {direction === "en-pt" ? (
           <>
@@ -146,9 +154,14 @@ export function GreetingsExercise({
             </Button>
           </>
         ) : (
+          <>
+          <Button type="button" variant="secondary" size="sm" onClick={() => setReplay((value) => value + 1)}>
+            <Volume2 /> Ouvir em português
+          </Button>
           <Button type="button" variant="secondary" size="sm" onClick={help} aria-expanded={revealed}>
             <Eye /> Ver e ouvir a resposta
           </Button>
+          </>
         )}
         {direction === "pt-en" && revealed && (
           <div className="greetings-exercise-answer" data-testid="greetings-answer-help">

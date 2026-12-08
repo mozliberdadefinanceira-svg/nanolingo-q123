@@ -17,23 +17,24 @@ afterEach(() => {
 });
 
 describe("provinha de Cumprimentos sem ajuda", () => {
-  it("shows only the English source, without its translation or pronunciation guide", () => {
+  it("is audio-only in English: neither the expression nor its translation is written", () => {
     const question = classOneQuiz("1.1", "mz").find((item) => item.id === "translate-en-pt-g1-hello");
     if (!question) throw new Error("Missing Hello question");
     render(<ClassOneQuiz questions={[question]} onFinish={() => {}} />);
-    expect(screen.getByText("Hello")).toBeInTheDocument();
+    expect(screen.queryByText("Hello")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ouvir outra vez em inglês" })).toBeInTheDocument();
     expect(screen.queryByText("Olá")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Como se lê")).not.toBeInTheDocument();
     expect(screen.queryByText("Toca na resposta certa")).not.toBeInTheDocument();
   });
 
-  it("shows only the Portuguese source in the opposite direction", () => {
+  it("is audio-only in Portuguese too", () => {
     const question = classOneQuiz("1.1", "mz").find((item) => item.id === "translate-pt-en-g1-hi");
     if (!question) throw new Error("Missing Hi question");
     render(<ClassOneQuiz questions={[question]} onFinish={() => {}} />);
-    expect(screen.getByText("Oi")).toBeInTheDocument();
+    expect(screen.queryByText("Oi")).not.toBeInTheDocument();
     expect(screen.queryByText("Hi")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Ouvir em inglês" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ouvir outra vez em português" })).toBeInTheDocument();
   });
 
   it("accepts a spoken or written Portuguese answer and reports the unaided score", async () => {

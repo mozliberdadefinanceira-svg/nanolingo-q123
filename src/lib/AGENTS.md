@@ -21,3 +21,4 @@
 - Recorded voice URLs must match this project's asset pointers (voice-pack-urls test); audio errors fall back, never auto-pause lessons.
 - Cumprimentos (1.1) pilot: short scripts, hard-word pronunciation, compact mic-visible screens and natural-speed English practice; strict Sulafat-only catalog with browser/other-voice fallback disabled, then a compulsory two-direction retry exercise before the mixed combo quiz. Other lessons stay unchanged.
 - Install invitations treat Lovable preview hosts/iframes as installed (`isPreviewHost`); only the published site asks to install.
+- Cumprimentos exercise/quiz English prefers `brisk` recordings (`<lang>-brisk` keys in the greetings pack) and the quiz is audio-only; Portuguese prompts speak/hide text only when a Sulafat clip exists, so missing audio never leaves a silent, blank question.

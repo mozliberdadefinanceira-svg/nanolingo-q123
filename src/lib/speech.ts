@@ -286,7 +286,7 @@ function speakNative(text: string, opts: { slow?: boolean; lang?: string } = {})
   afterCancel(synth, run, () => queueSpeech(synth, utterance(text, synth, opts.slow ? 0.8 : 0.95, opts.lang), run));
 }
 
-export type SpokenPart = { text: string; lang: string; pauseAfter?: number; slow?: boolean; /** Natural conversational speed, without the slower teaching rate. */ natural?: boolean; pace?: "syllables" | "stretched"; speaker?: "teacher" | "student"; translation?: string; voiceRole?: "conversation" };
+export type SpokenPart = { text: string; lang: string; pauseAfter?: number; slow?: boolean; /** Natural conversational speed, without the slower teaching rate. */ natural?: boolean; /** Recorded at real American conversational speed (exercise/quiz). */ brisk?: boolean; pace?: "syllables" | "stretched"; speaker?: "teacher" | "student"; translation?: string; voiceRole?: "conversation" };
 
 /** Very slow reading broken into syllables: "hello" → "hel... lo", "Nice to meet you" → "Nice... to... meet... you". */
 export function syllabify(text: string): string {

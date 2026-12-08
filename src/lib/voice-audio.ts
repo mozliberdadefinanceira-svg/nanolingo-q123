@@ -27,6 +27,11 @@ export const voiceScope = () => scope;
 export const voiceClip = (parts: AudioKeyPart[]) => {
  if (parts.some(part => part.voiceRole === "conversation")) return undefined;
  const scoped = scope ? SCOPES[scope] : undefined;
+ if (scoped && parts.length === 1 && parts[0]?.brisk) {
+  const fast = [{ text: parts[0].text, lang: `${parts[0].lang}-brisk` }];
+  const hit = scoped.exact[audioKey(fast)] ?? scoped.loose.get(normalizedKey(fast));
+  if (hit) return hit;
+ }
  if (scoped) return scoped.exact[audioKey(parts)] ?? scoped.loose.get(normalizedKey(parts));
  return VOICE_AUDIO[audioKey(parts)] ?? aliases.get(normalizedKey(parts));
 };

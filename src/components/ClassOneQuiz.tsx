@@ -16,6 +16,7 @@ import {
 } from "@/lib/class-one-lessons";
 import { recordAnswer, useProgress } from "@/lib/progress";
 import { matchKind, normalize, pauseSpeech, resumeSpeech, speakSequence, speechLang, type SpokenPart } from "@/lib/speech";
+import { voiceClip } from "@/lib/voice-audio";
 import { unlockHandsFree } from "@/lib/handsfree";
 
 export type ClassOneQuizResult = {
@@ -59,8 +60,8 @@ export function ClassOneQuiz({
     const lang = speechLang("pt", p.locale);
     if (item.kind === "translate")
       return item.promptLang === "en"
-        ? [{ text: item.prompt ?? item.english ?? "", lang: "en-US", natural: true }]
-        : [];
+        ? [{ text: item.prompt ?? item.english ?? "", lang: "en-US", natural: true, brisk: true }]
+        : voiceClip([{ text: item.prompt ?? "", lang }]) ? [{ text: item.prompt ?? "", lang }] : [];
     if (item.kind === "meaning")
       return [
         { text: CLASS_ONE_GENERIC.meaningPrompt, lang },
@@ -210,18 +211,25 @@ export function ClassOneQuiz({
       {question.kind === "scene" && question.scene ? (
         <ClassOneScene scene={question.scene} sourceId={question.sourceId} large />
       ) : question.kind === "translate" ? (
-        <div className="class-one-translation-prompt" data-source-lang={question.promptLang}>
-          <p>{question.prompt}</p>
-          {question.promptLang === "en" && (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => speakSequence([{ text: question.prompt ?? "", lang: "en-US", natural: true }])}
-            >
-              <Volume2 /> Ouvir em inglês
-            </Button>
-          )}
+        <div className="class-one-translation-prompt" data-source-lang={question.promptLang} data-testid="quiz-audio-only">
+          {/* Audio-only quiz; a Portuguese prompt is written only until its Sulafat recording exists. */}
+          {question.promptLang === "pt" && !voiceClip([{ text: question.prompt ?? "", lang: speechLang("pt", p.locale) }]) && <p>{question.prompt}</p>}
+          <button
+            type="button"
+            className="class-one-audio-prompt"
+            aria-label={question.promptLang === "en" ? "Ouvir outra vez em inglês" : "Ouvir outra vez em português"}
+            onClick={() =>
+              speakSequence(
+                question.promptLang === "en"
+                  ? [{ text: question.prompt ?? "", lang: "en-US", natural: true, brisk: true }]
+                  : [{ text: question.prompt ?? "", lang: speechLang("pt", p.locale) }],
+              )
+            }
+          >
+            <span aria-hidden="true">{question.promptLang === "en" ? "🇺🇸" : p.locale === "br" ? "🇧🇷" : "🇲🇿"}</span>
+            <Volume2 aria-hidden="true" />
+          </button>
+          <small>{question.promptLang === "en" ? "Ouve em inglês" : "Ouve em português"} · toca para repetir</small>
         </div>
       ) : (
         <button
@@ -238,7 +246,7 @@ export function ClassOneQuiz({
         {question.kind === "scene"
           ? "Sem áudio da resposta, sem opções e sem tradução."
           : question.kind === "translate"
-            ? "Sem tradução, sem opções e sem guia de pronúncia."
+            ? "Só áudio: sem texto, sem tradução e sem opções."
             : "Responde em português com o significado que aprendeste."}
       </div>
 
