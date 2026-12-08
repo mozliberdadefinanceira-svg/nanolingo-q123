@@ -593,13 +593,13 @@ body { font-family: var(--font-sans); }
 .greetings-exercise-progress { height: 4px; flex-shrink: 0; overflow: hidden; border-radius: 999px; background: var(--muted); }
 .greetings-exercise-progress span { display: block; width: 100%; height: 100%; transform-origin: left; background: var(--accent); transition: transform .2s; }
 .greetings-exercise-count { margin: 0; text-align: center; color: var(--muted-foreground); font-size: 10px; font-weight: 700; }
-.greetings-exercise-card { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 6px; overflow-y: auto; padding: .75rem; border: 2px solid var(--accent); border-radius: 18px; background: var(--card); text-align: center; }
+.greetings-exercise-card { display: flex; width: 100%; min-height: 180px; max-height: 290px; flex: 0 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 6px; overflow-y: auto; margin-block: auto; padding: .75rem; border: 2px solid var(--accent); border-radius: 18px; background: var(--card); text-align: center; }
 .greetings-exercise-card > p { margin: 0; color: var(--muted-foreground); font-size: 11px; font-weight: 700; }
 .greetings-exercise-card h2 { margin: 0; color: var(--primary); font-family: var(--font-display); font-size: clamp(23px, 7.5vw, 36px); font-weight: 800; line-height: 1.08; }
 .greetings-exercise-card small { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
 .greetings-exercise-card > button { flex-shrink: 0; font-size: 11px; }
 .greetings-exercise-answer { padding-top: 5px; border-top: 1px solid var(--border); }
-.greetings-exercise-answer strong { display: block; color: var(--accent-foreground); font-size: 20px; }
+.greetings-exercise-answer strong { display: block; color: var(--primary); font-size: 20px; }
 .greetings-exercise-feedback { min-height: 26px; flex-shrink: 0; text-align: center; }
 .greetings-exercise-feedback p { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 0; font-size: 12px; font-weight: 800; }
 .greetings-exercise-feedback p[data-correct="true"] { color: var(--success); }
@@ -609,7 +609,7 @@ body { font-family: var(--font-sans); }
 .greetings-exercise-mic-zone { z-index: 5; flex-shrink: 0; margin-inline: -4px; padding: 5px 4px 2px; border-top: 2px solid var(--accent); border-radius: 18px 18px 0 0; background: color-mix(in oklab, var(--accent) 9%, var(--background)); }
 .greetings-exercise-mic button[aria-label="Falar"] { background: var(--accent); color: var(--accent-foreground); outline: 4px solid color-mix(in oklab, var(--accent) 18%, transparent); }
 
-.class-one-translation-prompt { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow-y: auto; padding: 1rem; border: 2px solid var(--primary); border-radius: 20px; background: var(--card); text-align: center; }
+.class-one-translation-prompt { display: flex; width: 100%; min-height: 180px; max-height: 290px; flex: 0 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow-y: auto; margin-block: auto; padding: 1rem; border: 2px solid var(--primary); border-radius: 20px; background: var(--card); text-align: center; }
 .class-one-translation-prompt p { margin: 0; overflow-wrap: anywhere; color: var(--primary); font-family: var(--font-display); font-size: clamp(24px, 8vw, 38px); font-weight: 800; line-height: 1.1; }
 .greetings-lesson [data-class-one-quiz] { gap: 6px; overflow: hidden; }
 .greetings-lesson [data-class-one-quiz] > div:nth-child(2) h2 { font-size: 17px; }

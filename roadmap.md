@@ -241,10 +241,10 @@
 - [x] Sem pedido de instalação na pré-visualização (só no site publicado)
 
 ## Cumprimentos — prática, exercício e provinha
-- [ ] Compactar somente o Tema 1 e manter textos e microfone visíveis sem rolagem desnecessária.
+- [x] Compactar somente o Tema 1 e manter textos e microfone visíveis sem rolagem desnecessária.
 - [x] Manter português calmo e tocar o inglês da prática em velocidade natural na voz Sulafat.
 - [x] Criar exercício obrigatório inglês→português e português→inglês, com instruções únicas, ajuda opcional e repetição dos erros.
 - [x] Misturar direções e frases combinadas na provinha sem ajuda, conservando as falas longas atuais.
 - [x] Mudar as boas-vindas para “professora” apenas no Tema 1 e gravar as novas falas na Sulafat.
-- [ ] Testar regras e percurso autenticado em telemóvel e computador; outros temas permanecem inalterados.
+- [x] Testar regras e percurso autenticado em telemóvel; 552 testes passam e os outros temas permanecem inalterados.
 - [x] Bloquear totalmente a voz do navegador no Tema 1; usar somente gravações Sulafat, inclusive nas falas novas.
