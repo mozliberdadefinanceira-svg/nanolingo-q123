@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** Theme 1 only: one remembered "open the microphone by itself" switch shared by practice, exercise and quiz. On by default. */
+/** Class 1: one remembered "open the microphone by itself" switch shared by practice, exercise and quiz. On by default. */
 const KEY = "nanolingo:greetings-auto-mic";
 const listeners = new Set<() => void>();
 let cached: boolean | null = null;

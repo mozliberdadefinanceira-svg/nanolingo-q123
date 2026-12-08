@@ -64,6 +64,15 @@ describe("provinha de Cumprimentos sem ajuda", () => {
     ));
   });
 
+  it("applies the same Portuguese audio-only rule to the other Class 1 themes", () => {
+    const question = classOneQuiz("1.2", "mz").find((item) => item.id === "translate-pt-en-g1-seeyoulater");
+    if (!question) throw new Error("Missing See you later question");
+    render(<ClassOneQuiz questions={[question]} onFinish={() => {}} />);
+    expect(screen.queryByText("Até mais tarde")).not.toBeInTheDocument();
+    expect(screen.queryByText("See you later")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ouvir outra vez em português" })).toBeInTheDocument();
+  });
+
   it("mixes both directions and includes the four everyday combinations", () => {
     const quiz = classOneQuiz("1.1", "mz");
     expect(quiz).toHaveLength(12);

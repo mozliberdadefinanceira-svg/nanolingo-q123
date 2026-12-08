@@ -2,6 +2,7 @@ import { enAnswers, LEVELS, ptAnswers, ptOf, type Locale, type Topic, type Word 
 import { matchKind, normalize, speechLang, type SpokenPart } from "./speech";
 import { CLASS_ONE_COACHING, classOneRepeatSeconds } from "./class-one-coaching";
 import { GREETINGS_COMBOS, GREETINGS_CONVERSATION_START, GREETINGS_INTRO, GREETINGS_OPENING_BACK, GREETINGS_OPENING_FIRST, GREETINGS_PRONUNCIATION, GREETINGS_REPEAT, GREETINGS_TEACHING, isGreetingsTopic } from "./greetings-lesson";
+import { CLASS_ONE_COMBOS, CLASS_ONE_HARD_WORDS, CLASS_ONE_OPENING_BACK, CLASS_ONE_OPENING_FIRST, hasCompleteClassOneSulafat } from "./class-one-experience";
 
 export type Scene = { icons: string[]; near?: boolean };
 export type WordTeaching = {
@@ -20,7 +21,7 @@ export type QuizQuestion = {
   accepted: string[];
   scene?: Scene;
   english?: string;
-  /** Cumprimentos: visible source expression, never its translation. */
+  /** Class 1: audible source expression, never its written translation. */
   prompt?: string;
   promptLang?: "en" | "pt";
   /** An earlier theme's miss that must now be answered correctly; it never counts toward the 85%. */
@@ -740,7 +741,7 @@ export const CLASS_ONE_GENERIC = {
     "Agora vamos praticar uma expressão de cada vez. Ouve primeiro. A tradução fica visível para saberes o que estás a dizer. Quando estiveres pronto, toca no microfone e repete em inglês.",
   practicePrompt: "Ouve com atenção. Depois toca no microfone e diz em inglês.",
   quizStart:
-    "Chegou a provinha. Precisas de acertar pelo menos oitenta e cinco por cento para abrir o próximo tema. Se houver erros de temas anteriores, também aparecem aqui e têm de ficar todos certos. Nas imagens, não vou dizer a resposta e não há opções nem tradução. Olha para a cena e diz a expressão em inglês. Noutras perguntas, ouves inglês e dizes o significado em português.",
+    "Chegou a provinha. Precisas de acertar pelo menos oitenta e cinco por cento para abrir o próximo tema. Se houver erros de temas anteriores, também aparecem aqui e têm de ficar todos certos. Agora é só áudio: não vou mostrar a expressão, a tradução nem opções. Quando ouvires inglês, diz o significado em português. Quando ouvires português, responde em inglês.",
   scenePrompt: "Olha para a imagem. Sem ajuda, toca no microfone e diz em inglês o que vês.",
   meaningPrompt: "Ouve em inglês e diz o significado em português.",
   correct: "Muito bem. Resposta correta.",
@@ -770,9 +771,11 @@ export function classOneOpeningParts(
   if (!current || !definition) return [];
   const lang = speechLang("pt", locale);
   return [
-    { text: isGreetingsTopic(topicId)
-      ? returning ? GREETINGS_OPENING_BACK : GREETINGS_OPENING_FIRST
-      : returning ? CLASS_ONE_GENERIC.openingBack : CLASS_ONE_GENERIC.openingFirst, lang },
+    { text: !hasCompleteClassOneSulafat(topicId)
+      ? returning ? CLASS_ONE_GENERIC.openingBack : CLASS_ONE_GENERIC.openingFirst
+      : isGreetingsTopic(topicId)
+        ? returning ? GREETINGS_OPENING_BACK : GREETINGS_OPENING_FIRST
+        : returning ? CLASS_ONE_OPENING_BACK : CLASS_ONE_OPENING_FIRST, lang },
     {
       text: `${current.id.split(".")[1] === "1" ? "Tema 1" : `Tema ${current.id.split(".")[1]}`}. ${current.title}. ${isGreetingsTopic(topicId) ? GREETINGS_INTRO : definition.intro}`,
       lang,
@@ -790,8 +793,27 @@ export function classOneTeacherBlock(
   if (!definition) throw new Error(`Missing teacher script for ${word.id}`);
   const lang = speechLang("pt", locale);
   const pt = ptOf(word, locale);
-  const short = isGreetingsTopic(topicId) ? GREETINGS_TEACHING[word.id] : undefined;
-  if (short) return {
+  if (!hasCompleteClassOneSulafat(topicId)) return {
+    id: `${recovery ? "recovery" : "teach"}-${word.id}`,
+    sourceId: word.id,
+    title: recovery ? `Vamos entender ${word.en} de outra forma` : word.en,
+    scene: definition.scene,
+    example: { en: definition.exampleEn, pt: definition.examplePt },
+    parts: [
+      ...(recovery ? [{ text: "Vamos olhar para esta expressão de outra forma, com uma cena e uma comparação.", lang }] : []),
+      { text: word.en, lang: "en-US", translation: pt },
+      { text: `${word.en} significa ${pt}. ${definition.usage}`, lang },
+      { text: `Vê esta cena: ${definition.examplePt}`, lang },
+      { text: definition.exampleEn, lang: "en-US", translation: definition.examplePt },
+      { text: `Repara na diferença. ${definition.comparison}`, lang },
+      { text: `Então, quando usares esta expressão, lembra-te desta cena. ${word.en} significa ${pt}.`, lang },
+    ],
+  };
+  const short = (isGreetingsTopic(topicId) ? GREETINGS_TEACHING[word.id] : undefined) ?? {
+    pt: "Vamos ouvir a próxima expressão...",
+    after: `${word.en} significa ${pt}. ${definition.usage}`,
+  };
+  return {
     id: `${recovery ? "recovery" : "teach"}-${word.id}`,
     sourceId: word.id,
     title: recovery ? `Vamos entender ${word.en} de outra forma` : word.en,
@@ -803,32 +825,17 @@ export function classOneTeacherBlock(
       ...(short.after ? [{ text: short.after, lang }] : []),
     ],
   };
-  return {
-    id: `${recovery ? "recovery" : "teach"}-${word.id}`,
-    sourceId: word.id,
-    title: recovery ? `Vamos entender ${word.en} de outra forma` : word.en,
-    scene: definition.scene,
-    example: { en: definition.exampleEn, pt: definition.examplePt },
-    parts: [
-      ...(recovery
-        ? [
-            {
-              text: "Vamos olhar para esta expressão de outra forma, com uma cena e uma comparação.",
-              lang,
-            },
-          ]
-        : []),
-      { text: word.en, lang: "en-US", translation: pt },
-      { text: `${word.en} significa ${pt}. ${definition.usage}`, lang },
-      { text: `Vê esta cena: ${definition.examplePt}`, lang },
-      { text: definition.exampleEn, lang: "en-US", translation: definition.examplePt },
-      { text: `Repara na diferença. ${definition.comparison}`, lang },
-      {
-        text: `Então, quando usares esta expressão, lembra-te desta cena. ${word.en} significa ${pt}.`,
-        lang,
-      },
-    ],
-  };
+}
+
+/** Short Portuguese review used after a guided-practice miss, without reintroducing long memory blocks. */
+export function classOneShortTeaching(topicId: string, wordId: string, locale: Locale): string | undefined {
+  const current = topic(topicId);
+  const word = current?.words.find((item) => item.id === wordId);
+  const definition = DEFINITIONS[topicId]?.words[wordId];
+  if (!word || !definition) return undefined;
+  return isGreetingsTopic(topicId)
+    ? GREETINGS_TEACHING[wordId]?.after
+    : `${word.en} significa ${ptOf(word, locale)}. ${definition.usage}`;
 }
 
 export function classOneArticleBlock(locale: Locale): TeacherBlock {
@@ -854,23 +861,18 @@ export function classOneConversationBlock(topicId: string, locale: Locale): Teac
   const current = topic(topicId);
   const definition = DEFINITIONS[topicId];
   const lang = speechLang("pt", locale);
-  const greetings = isGreetingsTopic(topicId);
-  const parts: SpokenPart[] = [
-    {
-      text: greetings ? GREETINGS_CONVERSATION_START : "Agora vamos ver tudo numa pequena conversa. Ouve cada fala e entende por que foi usada.",
-      lang,
-    },
-  ];
-  if (greetings) {
-    for (const [index, item] of (definition?.conversation ?? []).entries()) {
-      parts.push({ text: item.en, lang: "en-US", translation: item.pt, speaker: index % 2 ? "student" : "teacher" }, { text: item.pt, lang });
-    }
-    return { id: `conversation-${topicId}`, sourceId: current?.words.at(-1)?.id ?? topicId, title: "Conversa da aula", scene: scene("🧑", "💬", "🧑"), parts };
-  }
+  const sulafat = hasCompleteClassOneSulafat(topicId);
+  const parts: SpokenPart[] = [{
+    text: sulafat ? GREETINGS_CONVERSATION_START : "Agora vamos ver tudo numa pequena conversa. Ouve cada fala e entende por que foi usada.",
+    lang,
+  }];
   for (const [index, item] of (definition?.conversation ?? []).entries()) {
-    parts.push({ text: item.en, lang: "en-US", translation: item.pt, speaker: index % 2 ? "student" : "teacher" }, { text: `${item.pt}. ${item.why}`, lang });
+    parts.push(
+      { text: item.en, lang: "en-US", translation: item.pt, speaker: index % 2 ? "student" : "teacher" },
+      { text: sulafat ? item.pt : `${item.pt}. ${item.why}`, lang },
+    );
   }
-  parts.push({
+  if (!sulafat) parts.push({
     text: "Repara como cada resposta depende do que a outra pessoa disse. É assim que usamos as expressões numa conversa real.",
     lang,
   });
@@ -895,18 +897,25 @@ export function classOneBlocks(
     : current.words;
   const blocks = selected.flatMap((word) => [
     classOneTeacherBlock(topicId, word, locale, !!wordIds),
-    ...(isGreetingsTopic(topicId) ? greetingsPronunciation(word.id, word.en, ptOf(word, locale), locale) : classOneCoachingBlocks(word.id, word.en, ptOf(word, locale), locale)),
+    ...(hasCompleteClassOneSulafat(topicId)
+      ? classOnePronunciation(word.id, word.en, ptOf(word, locale), locale)
+      : classOneCoachingBlocks(word.id, word.en, ptOf(word, locale), locale)),
   ]);
   if (topicId === "1.9" && (!wordIds || wordIds.some((id) => id !== "g1-water"))) {
-    blocks.push(classOneArticleBlock(locale), ...classOneCoachingBlocks("article-a", "A phone", "Um telefone", locale));
+    blocks.push(
+      classOneArticleBlock(locale),
+      ...(hasCompleteClassOneSulafat(topicId)
+        ? classOnePronunciation("article-a", "A phone", "Um telefone", locale)
+        : classOneCoachingBlocks("article-a", "A phone", "Um telefone", locale)),
+    );
   }
   if (!wordIds) blocks.push(classOneConversationBlock(topicId, locale));
   return blocks;
 }
 
-/** Cumprimentos: no memory tricks; pronunciation practice only for the hard words. */
-function greetingsPronunciation(sourceId: string, expression: string, translation: string, locale: Locale): TeacherBlock[] {
-  const note = GREETINGS_PRONUNCIATION[sourceId];
+/** Class 1: no memory tricks; pronunciation practice only for expressions that challenge beginners. */
+function classOnePronunciation(sourceId: string, expression: string, translation: string, locale: Locale): TeacherBlock[] {
+  const note = GREETINGS_PRONUNCIATION[sourceId] ?? (CLASS_ONE_HARD_WORDS.has(sourceId) ? CLASS_ONE_COACHING[sourceId]?.pronunciation : undefined);
   const coaching = CLASS_ONE_COACHING[sourceId];
   if (!note || !coaching) return [];
   const lang = speechLang("pt", locale);
@@ -944,8 +953,8 @@ export function classOneCoachingBlocks(sourceId: string, expression: string, tra
   ];
 }
 
-/** Cumprimentos: mixed translation directions plus the four approved everyday combinations. */
-function greetingsQuiz(current: Topic, locale: Locale): QuizQuestion[] {
+/** Class 1: mixed translation directions plus everyday combinations from its own curriculum. */
+function classOneAudioQuiz(current: Topic, locale: Locale): QuizQuestion[] {
   const words = current.words.map((word, index): QuizQuestion => {
     const direction = index % 2 === 0 ? "en-pt" : "pt-en";
     return {
@@ -959,7 +968,7 @@ function greetingsQuiz(current: Topic, locale: Locale): QuizQuestion[] {
       accepted: direction === "en-pt" ? ptAnswers(word) : enAnswers(word),
     };
   });
-  const combos = GREETINGS_COMBOS.map((combo): QuizQuestion => ({
+  const combos = (isGreetingsTopic(current.id) ? GREETINGS_COMBOS : CLASS_ONE_COMBOS[current.id] ?? []).map((combo): QuizQuestion => ({
     id: combo.id,
     sourceId: combo.sourceId,
     kind: "translate",
@@ -976,7 +985,7 @@ function greetingsQuiz(current: Topic, locale: Locale): QuizQuestion[] {
 export function classOneQuiz(topicId: string, locale: Locale): QuizQuestion[] {
   const current = topic(topicId);
   if (!current) return [];
-  if (isGreetingsTopic(topicId)) return greetingsQuiz(current, locale);
+  if (hasCompleteClassOneSulafat(topicId)) return classOneAudioQuiz(current, locale);
   const base = (DEFINITIONS[topicId]?.quiz ?? []).map((question) => {
     if (question.kind !== "meaning") return { ...question };
     const word = current.words.find((item) => item.id === question.sourceId);
@@ -987,7 +996,6 @@ export function classOneQuiz(topicId: string, locale: Locale): QuizQuestion[] {
   const extra = current.words
     .filter((word) => !asked.has(word.id))
     .map((word) => ({ ...meaning(`meaning-${word.id}`, word), answer: ptOf(word, locale) }));
-  // Interleave the meaning questions between the picture questions.
   const output: QuizQuestion[] = [];
   for (let i = 0; i < Math.max(base.length, extra.length); i++) {
     const a = base[i];
@@ -1012,7 +1020,7 @@ export const classOneQuizPassed = (correct: number, total: number) =>
 export const classOneWordTopic = (wordId: string) =>
   (LEVELS[0]?.topics ?? []).find((item) => item.words.some((word) => word.id === wordId));
 
-/** One unaided question per earlier miss, reusing the original theme's picture when it has one. */
+/** One unaided audio question per earlier miss, reusing the original theme's own expression. */
 export function classOneCarryQuestions(wordIds: string[], locale: Locale): QuizQuestion[] {
   const output: QuizQuestion[] = [];
   for (const wordId of [...new Set(wordIds)]) {
@@ -1051,7 +1059,7 @@ export const classOneNeedsRefresher = (misses: number, carried: boolean) => miss
 
 /** A countable-object prompt really assesses the taught article instead of silently ignoring it. */
 export function classOneAnswerMatches(question: QuizQuestion, heard: string[]): boolean {
-  if (question.kind === "scene" && /^A\s/i.test(question.answer)) {
+  if ((question.kind === "scene" || (question.kind === "translate" && question.promptLang === "pt")) && /^A\s/i.test(question.answer)) {
     const hasArticle = heard.some((answer) => /^(?:a|an)\s/i.test(normalize(answer)));
     if (!hasArticle) return false;
   }
@@ -1066,7 +1074,7 @@ export function classOneRecoveryWords(topicId: string, questionIds: string[]): s
   return [...new Set(ids)];
 }
 
-/** A short later-day review reuses known scenes, never new vocabulary or helped answer cards. */
+/** A short later-day review reuses known audio prompts, never new vocabulary or helped answer cards. */
 export function classOneReviewQuestions(wordIds: string[], locale: Locale): QuizQuestion[] {
   const output: QuizQuestion[] = [];
   for (const wordId of wordIds) {

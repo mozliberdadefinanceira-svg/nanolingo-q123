@@ -12,7 +12,7 @@ for (const [key, row] of Object.entries(VOICE_AUDIO)) {
  const pairs = JSON.parse(key) as [string,string][];
  aliases.set(normalizedKey(pairs.map(([text,lang]) => ({text,lang}))), row);
 }
-/** A lesson may switch to its own single-voice pack (Cumprimentos uses Sulafat for both languages). */
+/** Class 1 switches to its own single-voice pack: Sulafat for both languages in all ten themes. */
 const indexPack = (rows: VoiceRecording[]) => {
  const exact: Record<string, VoiceRecording> = Object.fromEntries(rows.map(row => [row.key, { ...row, url: assetUrl(row.url) }]));
  const loose = new Map<string, VoiceRecording>();

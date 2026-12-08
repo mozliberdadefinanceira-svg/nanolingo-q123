@@ -25,7 +25,7 @@ export const GREETINGS_REPEAT = "Agora repete... com calma.";
 export const GREETINGS_INTRO = "Vais aprender a cumprimentar... perguntar como a pessoa está... e responder.";
 export const GREETINGS_CONVERSATION_START = "Agora... uma pequena conversa.";
 
-/** Only this pilot lesson changes the teacher's gender; every other theme keeps its original narration. */
+/** Cumprimentos keeps its approved first-lesson wording; later Class 1 themes use the generic female-teacher opening. */
 export const GREETINGS_OPENING_FIRST = "Bem-vindo à tua primeira aula. Eu sou a tua professora e vou explicar tudo com calma. Primeiro ouves e prestas atenção. Depois praticas comigo e, no fim, fazes uma pequena provinha sem ajuda.";
 export const GREETINGS_OPENING_BACK = "Bem-vindo de volta. Vou ser a tua professora nesta aula. Primeiro ouves a explicação completa. Depois praticas cada expressão comigo e, no fim, fazes uma pequena provinha sem ajuda.";
 

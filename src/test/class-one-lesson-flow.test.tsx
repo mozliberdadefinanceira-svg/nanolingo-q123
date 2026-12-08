@@ -32,6 +32,19 @@ async function write(answer: string) {
   fireEvent.click(screen.getByRole("button", { name: "OK" }));
 }
 
+async function completeExercise(words: { id: string; en: string; pt: string }[]) {
+  await waitFor(() => expect(screen.getByTestId("greetings-exercise")).toHaveAttribute("data-greetings-exercise", "en-pt"));
+  for (const word of words) {
+    await waitFor(() => expect(screen.getByTestId("greetings-exercise")).toHaveAttribute("data-exercise-word", word.id));
+    await write(word.pt);
+  }
+  await waitFor(() => expect(screen.getByTestId("greetings-exercise")).toHaveAttribute("data-greetings-exercise", "pt-en"));
+  for (const word of words) {
+    await waitFor(() => expect(screen.getByTestId("greetings-exercise")).toHaveAttribute("data-exercise-word", word.id));
+    await write(word.en);
+  }
+}
+
 describe("percurso completo da 1ª Classe", () => {
   it("reteaches only missed concepts and unlocks completion only after passing", async () => {
     const topic = classOneTopics().find((item) => item.id === "1.2");
@@ -49,6 +62,7 @@ describe("percurso completo da 1ª Classe", () => {
       );
       await write(word.en);
     }
+    await completeExercise(topic.words);
 
     const questions = classOneQuiz(topic.id, "mz");
     await waitFor(() => expect(document.querySelector("[data-class-one-quiz]")).not.toBeNull());
@@ -77,6 +91,7 @@ describe("percurso completo da 1ª Classe", () => {
       ).toBe("g1-seeyoulater"),
     );
     await write("See you later");
+    await completeExercise(topic.words.filter((word) => ["g1-bye", "g1-seeyoulater"].includes(word.id)));
 
     for (const question of questions) {
       await waitFor(() =>

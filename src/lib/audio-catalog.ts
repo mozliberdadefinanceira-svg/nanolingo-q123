@@ -27,6 +27,7 @@ for (const [key, clip] of Object.entries({ ...RECORDED_AUDIO, ...extras })) {
 export function recordedClip(parts: AudioKeyPart[], includeDuringTests = false): RecordedClip | undefined {
   if (!includeDuringTests && legacySpeechTest()) return;
   const scoped = voiceClip(parts);
+  // The Class 1 scope is intentionally strict: never substitute Ava, Jenny or the browser for Sulafat.
   if (voiceScope() === "greetings") return scoped;
   return scoped ?? extras[audioKey(parts)] ?? RECORDED_AUDIO[audioKey(parts)] ?? normalized.get(normalizedKey(parts));
 }

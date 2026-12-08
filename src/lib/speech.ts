@@ -3,7 +3,7 @@ import { type Locale } from "./content";
 import { acquireMicrophone } from "./microphone";
 import { recordedClip, recordedSequence, legacySpeechTest, type RecordedClip } from "./audio-catalog";
 import { voiceScope } from "./voice-audio";
-/** Cumprimentos is recorded-only: never substitute the learner's browser voice for Sulafat. Other lessons keep the safety fallback. */
+/** Class 1 is recorded-only: never substitute the learner's browser voice for Sulafat. Other classes keep the safety fallback. */
 const synthAllowed = () => voiceScope() !== "greetings" && (import.meta.env.MODE !== "test" || legacySpeechTest());
 import { pauseRecordedPlayback, playRecordedClip, resumeRecordedPlayback } from "./recorded-player";
 
@@ -389,7 +389,7 @@ export function speakSequence(parts: SpokenPart[], callbacks: SpeechSequenceCall
       const before = durations.slice(0, index).reduce((total, value) => total + value, 0);
       const part = recorded.length === parts.length ? parts[index] : undefined;
       stopCurrent = playRecordedClip(clip, {
-        // Greetings English is recorded at native American speed; never slow it with the calm pace.
+        // Class 1 English is recorded at native American speed; never slow it with the calm pace.
         ...(voiceScope() === "greetings" && part?.lang.startsWith("en") ? { rate: 1 / paceFactor() } : {}),
         onStart: () => { if (run === speechRun && !stopped) setSpeechActive(true); },
         onProgress: (elapsed) => { if (run === speechRun && !stopped) callbacks.onProgress?.({ elapsed: before + elapsed, duration }); },

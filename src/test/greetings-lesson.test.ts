@@ -14,7 +14,7 @@ describe("Cumprimentos (1.1)", () => {
     expect(JSON.stringify(blocks)).not.toMatch(/memoriz/i);
     expect(classOneOpeningParts("1.1", "mz", false)[0]?.text).toContain("Eu sou a tua professora");
     expect(classOneOpeningParts("1.1", "mz", true)[0]?.text).toContain("Vou ser a tua professora");
-    expect(classOneOpeningParts("1.2", "mz", false)[0]?.text).toContain("Eu sou o teu professor");
+    expect(classOneOpeningParts("1.2", "mz", false)[0]?.text).toContain("Eu sou a tua professora");
   });
   it("practises pronunciation only for the hard expressions", () => {
     const hard = classOneBlocks("1.1", "mz").filter((b) => b.repeat).map((b) => b.sourceId);

@@ -543,7 +543,7 @@ body { font-family: var(--font-sans); }
   .studio-balloon { bottom: 1.2cqw; padding: .35em .7em; font-size: clamp(12px, 3.6cqw, 17px); }
 }
 
-/* Cumprimentos pilot only: compact screens, with capture controls always in the visible lower zone. */
+/* Class 1 approved classroom: compact screens, with capture controls always in the visible lower zone. */
 .greetings-lesson > div:first-child { margin-bottom: .35rem; }
 .greetings-lesson > div:first-child > span { padding: .2rem .65rem; font-size: 10px; }
 .greetings-lesson [data-mentor-emotion] { gap: .35rem; padding-block: 0; }
@@ -637,7 +637,7 @@ body { font-family: var(--font-sans); }
   .greetings-exercise-card h2 { font-size: 24px; }
 }
 
-/* Cumprimentos: a normal-size mic with its language flag always visible, filling the space below the cards. */
+/* Class 1: a normal-size mic with its language flag always visible, filling the space below the cards. */
 .greetings-practice-card, .greetings-exercise-card { flex: 1 1 auto; max-height: none; justify-content: center; }
 .greetings-lesson .mic-language-cue { display: flex; animation: none; padding: 4px 12px; }
 .greetings-lesson .mic-language-cue > span:first-child { font-size: 30px; }

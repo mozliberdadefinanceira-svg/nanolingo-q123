@@ -1,6 +1,5 @@
 import { useGreetingsAutoMic } from "@/lib/greetings-auto-mic";
 import { setVoiceScope } from "@/lib/voice-audio";
-import { GREETINGS_TEACHING, isGreetingsTopic } from "@/lib/greetings-lesson";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, Mic, Volume2 } from "lucide-react";
 import { ClassOneStudio } from "@/components/ClassOneStudio";
@@ -25,9 +24,12 @@ import {
   classOneOpeningParts,
   classOneQuiz,
   classOneQuizPassed,
+  classOneShortTeaching,
+  isClassOneTopic,
   type TeacherBlock,
 } from "@/lib/class-one-lessons";
 import { ptOf, type Locale, type Topic, type Word } from "@/lib/content";
+import { hasCompleteClassOneSulafat } from "@/lib/class-one-experience";
 import { recordAnswer, update, useProgress } from "@/lib/progress";
 import { pronunciationGuide } from "@/lib/pronunciation";
 import { enAnswers } from "@/lib/content";
@@ -53,9 +55,9 @@ export function ClassOneLesson({
   returning: boolean;
   onFinish: (result: ClassOneLessonResult) => void;
 }) {
-  // Cumprimentos speaks with its own single voice; set before any child effect starts audio.
-  const greetings = isGreetingsTopic(topic.id);
-  setVoiceScope(greetings ? "greetings" : null);
+  // Every Class 1 theme uses the approved single-voice classroom; other classes never enter this component.
+  const enhanced = isClassOneTopic(topic.id) && hasCompleteClassOneSulafat(topic.id);
+  setVoiceScope(enhanced ? "greetings" : null);
   useEffect(() => () => setVoiceScope(null), []);
   const [started, setStarted] = useState(false);
   const [phase, setPhase] = useState<Phase>("opening");
@@ -65,8 +67,8 @@ export function ClassOneLesson({
   const [recoverySources, setRecoverySources] = useState<string[] | null>(null);
   const [localAutomatic, setLocalAutomatic] = useState(false);
   const [sharedAutomatic, setSharedAutomatic] = useGreetingsAutoMic();
-  const automatic = greetings ? sharedAutomatic : localAutomatic;
-  const setAutomatic = greetings ? setSharedAutomatic : setLocalAutomatic;
+  const automatic = enhanced ? sharedAutomatic : localAutomatic;
+  const setAutomatic = enhanced ? setSharedAutomatic : setLocalAutomatic;
   const [autoRequest, setAutoRequest] = useState(0);
   const [practiceFeedback, setPracticeFeedback] = useState<boolean | null>(null);
   const [heard, setHeard] = useState<string | null>(null);
@@ -140,7 +142,7 @@ export function ClassOneLesson({
       parts = [
         ...(practiceIndex === 0 ? [{ text: CLASS_ONE_GENERIC.practiceStart, lang }] : []),
         { text: CLASS_ONE_GENERIC.practicePrompt, lang },
-        { text: word.en, lang: "en-US", natural: greetings, brisk: greetings },
+        { text: word.en, lang: "en-US", natural: enhanced, brisk: enhanced },
       ];
       next = () => {
         if (automatic) setAutoRequest((value) => value + 1);
@@ -238,13 +240,13 @@ export function ClassOneLesson({
     setHeard(alternatives[0] ?? null);
     setPracticeFeedback(ok);
     recordAnswer(word.id, ok, true);
-    const shortReview = greetings ? GREETINGS_TEACHING[word.id] : undefined;
+    const shortReview = enhanced ? classOneShortTeaching(topic.id, word.id, locale) : undefined;
     const parts: SpokenPart[] = ok
       ? [{ text: CLASS_ONE_GENERIC.correct, lang }]
       : [
           { text: CLASS_ONE_GENERIC.wrongPractice, lang },
-          { text: shortReview?.after ?? word.note ?? `Repara: ${word.en} significa ${ptOf(word, locale)}.`, lang },
-          { text: word.en, lang: "en-US", natural: greetings },
+          { text: shortReview ?? word.note ?? `Repara: ${word.en} significa ${ptOf(word, locale)}.`, lang },
+          { text: word.en, lang: "en-US", natural: enhanced, brisk: enhanced },
         ];
     const settle = () => {
       setPracticeFeedback(null);
@@ -255,7 +257,7 @@ export function ClassOneLesson({
         return;
       }
       if (practiceIndex + 1 < practiceWords.length) setPracticeIndex((value) => value + 1);
-      else setPhase(greetings ? "exercise" : "quizIntro");
+      else setPhase(enhanced ? "exercise" : "quizIntro");
     };
     // Missing or failed feedback audio must never trap the learner on the same word.
     feedbackTimer.current = setTimeout(() => {
@@ -269,7 +271,7 @@ export function ClassOneLesson({
     setHeard(null);
     setAutoRequest(0);
     if (practiceIndex + 1 < practiceWords.length) setPracticeIndex((value) => value + 1);
-    else setPhase(greetings ? "exercise" : "quizIntro");
+    else setPhase(enhanced ? "exercise" : "quizIntro");
   };
 
   const finishQuiz = (result: ClassOneQuizResult) => {
@@ -308,7 +310,7 @@ export function ClassOneLesson({
     phase === "opening"
       ? "Apresentação"
       : phase === "teach" || phase === "repeat"
-        ? greetings ? "Explicação da professora" : "Explicação do professor"
+        ? "Explicação da professora"
         : phase === "practice"
           ? "Prática guiada"
           : phase === "exercise"
@@ -321,7 +323,7 @@ export function ClassOneLesson({
 
   return (
     <div
-      className={`flex min-h-0 flex-1 flex-col ${greetings ? "greetings-lesson" : ""}`}
+      className={`flex min-h-0 flex-1 flex-col ${enhanced ? "greetings-lesson" : ""}`}
       data-class-one-lesson={topic.id}
       data-phase={phase}
     >
@@ -413,7 +415,7 @@ export function ClassOneLesson({
         </div>
       ) : phase === "practice" && word ? (
         <div
-          className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2 ${greetings ? "greetings-practice" : ""}`}
+          className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2 ${enhanced ? "greetings-practice" : ""}`}
           data-practice-word={word.id}
         >
           <div className="h-2 overflow-hidden rounded-full bg-muted">
@@ -425,7 +427,7 @@ export function ClassOneLesson({
           <p className="text-center text-xs font-bold text-muted-foreground">
             Expressão {practiceIndex + 1} de {practiceWords.length}
           </p>
-          <div className={`rounded-3xl border-2 border-primary/30 bg-card p-5 text-center shadow-[var(--shadow-pop)] ${greetings ? "greetings-practice-card" : ""}`}>
+          <div className={`rounded-3xl border-2 border-primary/30 bg-card p-5 text-center shadow-[var(--shadow-pop)] ${enhanced ? "greetings-practice-card" : ""}`}>
             <p className="text-xs font-extrabold uppercase tracking-wide text-primary">Inglês</p>
             <h2 className="mt-1 break-words font-display text-4xl font-extrabold text-primary">
               {word.en}
@@ -443,7 +445,7 @@ export function ClassOneLesson({
               Ouvir
             </Button>
           </div>
-          <div className={`rounded-2xl bg-secondary p-4 text-center ${greetings ? "greetings-practice-translation" : ""}`}>
+          <div className={`rounded-2xl bg-secondary p-4 text-center ${enhanced ? "greetings-practice-translation" : ""}`}>
             <p className="text-xs font-extrabold uppercase tracking-wide text-secondary-foreground/70">
               Português
             </p>
@@ -461,7 +463,7 @@ export function ClassOneLesson({
             </div>
           )}
           {heard && <p className="text-center text-xs text-muted-foreground">Ouvi: “{heard}”</p>}
-          <div className={`mt-auto flex flex-col items-center gap-2 ${greetings ? "greetings-practice-mic-zone" : ""}`}>
+          <div className={`mt-auto flex flex-col items-center gap-2 ${enhanced ? "greetings-practice-mic-zone" : ""}`}>
             <Button
               type="button"
               variant="ghost"
@@ -481,8 +483,8 @@ export function ClassOneLesson({
                 lang="en-US"
                 autoStart={automatic ? autoRequest : 0}
                 onResult={answerPractice}
-                compact={greetings}
-                className={greetings ? "greetings-practice-mic" : ""}
+                compact={enhanced}
+                className={enhanced ? "greetings-practice-mic" : ""}
               />
             )}
             {practiceFeedback === null && (
@@ -496,7 +498,7 @@ export function ClassOneLesson({
             )}
           </div>
         </div>
-      ) : phase === "exercise" && greetings ? (
+      ) : phase === "exercise" && enhanced ? (
         <GreetingsExercise
           key={`exercise-${cycle}`}
           words={practiceWords}

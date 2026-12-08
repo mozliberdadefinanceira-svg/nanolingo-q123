@@ -67,7 +67,9 @@ export function ClassOneQuiz({
     if (item.kind === "translate")
       return item.promptLang === "en"
         ? [{ text: item.prompt ?? item.english ?? "", lang: "en-US", natural: true, brisk: true }]
-        : voiceClip([{ text: item.prompt ?? "", lang }]) ? [{ text: item.prompt ?? "", lang }] : [];
+        : greetings && !voiceClip([{ text: item.prompt ?? "", lang }])
+          ? []
+          : [{ text: item.prompt ?? "", lang }];
     if (item.kind === "meaning")
       return [
         { text: CLASS_ONE_GENERIC.meaningPrompt, lang },
@@ -218,8 +220,8 @@ export function ClassOneQuiz({
         <ClassOneScene scene={question.scene} sourceId={question.sourceId} large />
       ) : question.kind === "translate" ? (
         <div className="class-one-translation-prompt" data-source-lang={question.promptLang} data-testid="quiz-audio-only">
-          {/* Audio-only quiz; a Portuguese prompt is written only until its Sulafat recording exists. */}
-          {question.promptLang === "pt" && !voiceClip([{ text: question.prompt ?? "", lang: speechLang("pt", p.locale) }]) && <p>{question.prompt}</p>}
+          {/* Class 1 audio-only quiz; written Portuguese is solely a missing-recording safety fallback. */}
+          {question.promptLang === "pt" && greetings && !voiceClip([{ text: question.prompt ?? "", lang: speechLang("pt", p.locale) }]) && <p>{question.prompt}</p>}
           <button
             type="button"
             className="class-one-audio-prompt"

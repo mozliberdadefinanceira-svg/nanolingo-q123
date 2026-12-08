@@ -248,3 +248,10 @@
 - [x] Mudar as boas-vindas para “professora” apenas no Tema 1 e gravar as novas falas na Sulafat.
 - [x] Testar regras e percurso autenticado em telemóvel; 552 testes passam e os outros temas permanecem inalterados.
 - [x] Bloquear totalmente a voz do navegador no Tema 1; usar somente gravações Sulafat, inclusive nas falas novas.
+
+## Expandir o modelo aprovado para toda a 1ª Classe
+- [x] Aplicar integralmente ao Tema 1.2 todas as regras do Tema 1.1: apresentação compacta, legendas, voz Sulafat do início ao fim, prática, exercício obrigatório e provinha só com áudio.
+- [ ] Aplicar o mesmo pacote integral aos Temas 1.3–1.10; estão preservados no formato atual para não misturar vozes nem deixar áudio em falta.
+- [x] Conservar o vocabulário e as explicações próprias de cada tema; acrescentar frases combinadas sem alterar as Classes 2–10 nem outras áreas do app.
+- [ ] Gerar e validar as gravações Sulafat que faltam, com sincronização real das legendas; 37 chaves/23 ficheiros recuperados e guardados, mas o saldo do workspace chegou a 0 créditos antes de concluir os Temas 1.3–1.10.
+- [ ] Testar regras, percurso completo e apresentação móvel nos dez temas; publicação e qualidade auditiva em telefone físico ficam para depois.

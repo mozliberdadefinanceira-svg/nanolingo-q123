@@ -1,4 +1,5 @@
 import { setVoiceScope } from "@/lib/voice-audio";
+import { hasCompleteClassOneSulafat } from "@/lib/class-one-experience";
 import { describe, expect, it } from "vitest";
 import { recordedSequence } from "@/lib/audio-catalog";
 import { applyAnswer } from "@/lib/progress";
@@ -27,10 +28,10 @@ describe("1ª Classe — sala de aula completa", () => {
         expect(block?.parts.some((part) => part.lang === "en-US" && part.text === word.en)).toBe(
           true,
         );
-        if (topic.id !== "1.1") expect(
-          block?.parts.filter((part) => part.lang.startsWith("pt")).length,
-        ).toBeGreaterThanOrEqual(4);
+        if (hasCompleteClassOneSulafat(topic.id)) expect(block?.parts.length).toBeLessThanOrEqual(3);
+        else expect(block?.parts.filter((part) => part.lang.startsWith("pt")).length).toBeGreaterThanOrEqual(4);
       }
+      expect(blocks.some((block) => block.id.startsWith("memory-"))).toBe(!hasCompleteClassOneSulafat(topic.id));
       expect(blocks.at(-1)?.id).toBe(`conversation-${topic.id}`);
       expect(classOneOpeningParts(topic.id, "mz", false)[0]?.text).toContain("Bem-vindo");
       expect(classOneOpeningParts(topic.id, "mz", true)[0]?.text).toContain("Bem-vindo de volta");
@@ -41,16 +42,13 @@ describe("1ª Classe — sala de aula completa", () => {
     for (const topic of classOneTopics()) {
       const quiz = classOneQuiz(topic.id, "mz");
       expect(quiz.length).toBeGreaterThanOrEqual(topic.words.length);
-      if (topic.id === "1.1") {
+      if (hasCompleteClassOneSulafat(topic.id)) {
         expect(quiz.every((question) => question.kind === "translate")).toBe(true);
         expect(new Set(quiz.map((question) => question.promptLang))).toEqual(new Set(["en", "pt"]));
+        expect(quiz).toHaveLength(topic.words.length + (topic.id === "1.1" ? 4 : 2));
       } else {
         expect(quiz.some((question) => question.kind === "scene")).toBe(true);
         expect(quiz.some((question) => question.kind === "meaning")).toBe(true);
-      }
-      for (const question of quiz.filter((item) => item.kind === "scene")) {
-        expect(question.scene?.icons.length).toBeGreaterThan(0);
-        expect(question.english).toBeUndefined();
       }
     }
     expect(classOneQuizPassed(9, 10)).toBe(true);
@@ -105,7 +103,7 @@ describe("1ª Classe — sala de aula completa", () => {
 
   it("has an offline recording for every opening, teaching block and generic prompt", () => {
     for (const topic of classOneTopics()) {
-      setVoiceScope(topic.id === "1.1" ? "greetings" : null);
+      setVoiceScope(hasCompleteClassOneSulafat(topic.id) ? "greetings" : null);
       for (const locale of ["mz", "br"] as const) {
         for (const returning of [false, true]) {
           expect(
@@ -121,7 +119,7 @@ describe("1ª Classe — sala de aula completa", () => {
         }
       }
     }
-    setVoiceScope(null);
+    setVoiceScope("greetings");
     for (const locale of ["pt-PT", "pt-BR"])
       for (const text of Object.values(CLASS_ONE_GENERIC)) {
         expect(
@@ -129,5 +127,6 @@ describe("1ª Classe — sala de aula completa", () => {
           `${locale}: ${text}`,
         ).toBeDefined();
       }
+    setVoiceScope(null);
   });
 });

@@ -12,13 +12,13 @@ import {
   GREETINGS_EXERCISE_PT_EN,
   greetingsRetryQueue,
 } from "@/lib/greetings-lesson";
-import { voiceClip } from "@/lib/voice-audio";
+import { voiceClip, voiceScope } from "@/lib/voice-audio";
 import { pronunciationGuide } from "@/lib/pronunciation";
 import { matchKind, speakSequence, speechLang, type SpokenPart } from "@/lib/speech";
 
 type Direction = "en-pt" | "pt-en";
 
-/** Theme 1 only: two compulsory translation rounds between guided practice and the quiz. */
+/** Class 1: two compulsory translation rounds between guided practice and the quiz. */
 export function GreetingsExercise({
   words,
   locale,
@@ -57,8 +57,10 @@ export function GreetingsExercise({
         : []),
       ...(direction === "en-pt"
         ? [{ text: word.en, lang: "en-US", natural: true, brisk: true }]
-        // Spoken in Portuguese only once its Sulafat recording exists (the lesson never uses another voice).
-        : voiceClip([{ text: ptOf(word, locale), lang }]) ? [{ text: ptOf(word, locale), lang }] : []),
+        // Spoken in Portuguese only when its Sulafat recording exists (Class 1 never uses another voice).
+        : voiceScope() === "greetings" && !voiceClip([{ text: ptOf(word, locale), lang }])
+          ? []
+          : [{ text: ptOf(word, locale), lang }]),
     ];
     if (!parts.length) { openMic(); return; }
     // Mark the instructions as heard only once they actually finish (a remount/StrictMode rerun must not skip them).
