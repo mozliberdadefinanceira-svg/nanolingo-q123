@@ -29,7 +29,7 @@ import {
   type TeacherBlock,
 } from "@/lib/class-one-lessons";
 import { ptOf, type Locale, type Topic, type Word } from "@/lib/content";
-import { hasCompleteClassOneSulafat } from "@/lib/class-one-experience";
+import { CLASS_ONE_AUDIO_QUIZ_START, hasCompleteClassOneSulafat } from "@/lib/class-one-experience";
 import { recordAnswer, update, useProgress } from "@/lib/progress";
 import { pronunciationGuide } from "@/lib/pronunciation";
 import { enAnswers } from "@/lib/content";
@@ -148,7 +148,7 @@ export function ClassOneLesson({
         if (automatic) setAutoRequest((value) => value + 1);
       };
     } else if (phase === "quizIntro") {
-      parts = [{ text: CLASS_ONE_GENERIC.quizStart, lang }];
+      parts = [{ text: enhanced ? CLASS_ONE_AUDIO_QUIZ_START : CLASS_ONE_GENERIC.quizStart, lang }];
       next = () => setPhase("quiz");
     } else if (phase === "recoveryIntro") {
       parts = [{ text: CLASS_ONE_GENERIC.failed, lang }];

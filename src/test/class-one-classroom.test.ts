@@ -119,7 +119,7 @@ describe("1ª Classe — sala de aula completa", () => {
         }
       }
     }
-    setVoiceScope("greetings");
+    setVoiceScope(null);
     for (const locale of ["pt-PT", "pt-BR"])
       for (const text of Object.values(CLASS_ONE_GENERIC)) {
         expect(

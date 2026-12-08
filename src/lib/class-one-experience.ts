@@ -10,6 +10,10 @@ export const CLASS_ONE_OPENING_BACK =
 export const SULAFAT_READY_TOPICS = new Set(["1.1", "1.2"]);
 export const hasCompleteClassOneSulafat = (topicId: string) => SULAFAT_READY_TOPICS.has(topicId);
 
+/** Quiz introduction for the audio-only quiz of Sulafat-ready themes. */
+export const CLASS_ONE_AUDIO_QUIZ_START =
+  "Chegou a provinha. Precisas de acertar pelo menos oitenta e cinco por cento para abrir o próximo tema. Se houver erros de temas anteriores, também aparecem aqui e têm de ficar todos certos. Agora é só áudio: não vou mostrar a expressão, a tradução nem opções. Quando ouvires inglês, diz o significado em português. Quando ouvires português, responde em inglês.";
+
 /** Pronunciation coaching is reserved for expressions that genuinely challenge a beginner. */
 export const CLASS_ONE_HARD_WORDS = new Set([
   "g1-bye",

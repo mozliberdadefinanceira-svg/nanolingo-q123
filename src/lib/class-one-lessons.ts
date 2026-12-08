@@ -741,7 +741,7 @@ export const CLASS_ONE_GENERIC = {
     "Agora vamos praticar uma expressão de cada vez. Ouve primeiro. A tradução fica visível para saberes o que estás a dizer. Quando estiveres pronto, toca no microfone e repete em inglês.",
   practicePrompt: "Ouve com atenção. Depois toca no microfone e diz em inglês.",
   quizStart:
-    "Chegou a provinha. Precisas de acertar pelo menos oitenta e cinco por cento para abrir o próximo tema. Se houver erros de temas anteriores, também aparecem aqui e têm de ficar todos certos. Agora é só áudio: não vou mostrar a expressão, a tradução nem opções. Quando ouvires inglês, diz o significado em português. Quando ouvires português, responde em inglês.",
+    "Chegou a provinha. Precisas de acertar pelo menos oitenta e cinco por cento para abrir o próximo tema. Se houver erros de temas anteriores, também aparecem aqui e têm de ficar todos certos. Nas imagens, não vou dizer a resposta e não há opções nem tradução. Olha para a cena e diz a expressão em inglês. Noutras perguntas, ouves inglês e dizes o significado em português.",
   scenePrompt: "Olha para a imagem. Sem ajuda, toca no microfone e diz em inglês o que vês.",
   meaningPrompt: "Ouve em inglês e diz o significado em português.",
   correct: "Muito bem. Resposta correta.",

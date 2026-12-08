@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLASS_ONE_HARD_WORDS, hasCompleteClassOneSulafat } from "@/lib/class-one-experience";
+import { CLASS_ONE_AUDIO_QUIZ_START, CLASS_ONE_HARD_WORDS, hasCompleteClassOneSulafat } from "@/lib/class-one-experience";
 import {
   CLASS_ONE_GENERIC,
   classOneBlocks,
@@ -48,9 +48,10 @@ describe("modelo aprovado de Cumprimentos aplicado ao Tema 2", () => {
   });
 
   it("explica a provinha como uma experiência só com áudio, sem referências a imagens", () => {
-    expect(CLASS_ONE_GENERIC.quizStart).toContain("oitenta e cinco por cento");
-    expect(CLASS_ONE_GENERIC.quizStart).toContain("só áudio");
-    expect(CLASS_ONE_GENERIC.quizStart).not.toContain("Nas imagens");
+    expect(CLASS_ONE_AUDIO_QUIZ_START).toContain("oitenta e cinco por cento");
+    expect(CLASS_ONE_AUDIO_QUIZ_START).toContain("só áudio");
+    expect(CLASS_ONE_AUDIO_QUIZ_START).not.toContain("Nas imagens");
+    expect(CLASS_ONE_GENERIC.quizStart).toBeTruthy();
   });
 
   it("preserva os Temas 3–10 no formato atual enquanto os pacotes Sulafat estão incompletos", () => {
